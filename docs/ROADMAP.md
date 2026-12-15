@@ -51,9 +51,10 @@
 - [ ] Add IP-level abuse controls, moderation analytics, incident procedures, and end-to-end tests.
 
 ## M4 — User library
-- [ ] Favorites and collections.
+- [x] Save and remove favorites; view a personal saved-listings page.
+- [ ] Collections for organizing saved content.
 - [ ] Download history and update notifications.
-- [ ] Ratings and reviews with abuse controls.
+- [x] Listing ratings and reviews with published-listing and creator-self-review restrictions.
 
 ## M5 — Clients and viewer
 - [ ] Android app.
