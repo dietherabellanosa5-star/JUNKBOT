@@ -38,7 +38,7 @@ def api_request(path, method="GET", payload=None, storage=False):
     if data is not None:
         headers["Content-Type"] = "application/json"
     if method == "PATCH":
-        headers["Prefer"] = "return=minimal"
+        headers["Prefer"] = "return=representation"
     req = urllib.request.Request(base + path, data=data, headers=headers, method=method)
     with urllib.request.urlopen(req, timeout=90) as response:
         if storage:
@@ -146,13 +146,22 @@ def inspect_archive(data):
     except (zipfile.BadZipFile, OSError, RuntimeError, ValueError) as exc:
         return False, "Archive could not be safely inspected: " + str(exc)[:180]
 
-def update_record(file_id, values):
-    query = urllib.parse.urlencode({"id": "eq." + file_id, "scan_status": "eq.quarantined"})
-    api_request("listing_files?" + query, "PATCH", values)
+def update_record(file_id, claim_token, values):
+    if not claim_token:
+        raise RuntimeError("Scanner claim token is missing")
+    query = urllib.parse.urlencode({
+        "id": "eq." + file_id,
+        "scan_status": "eq.quarantined",
+        "scanner_claim_token": "eq." + claim_token,
+    })
+    updated = api_request("listing_files?" + query, "PATCH", values)
+    if not json.loads(updated.decode("utf-8")):
+        raise RuntimeError("Scanner claim expired or was replaced; result was not written")
 
 def process_file(item, engine_version):
     file_id = item["id"]
-    claimed = {"scanner_claimed_at": None}
+    claim_token = item.get("scanner_claim_token")
+    claimed = {"scanner_claimed_at": None, "scanner_claim_token": None}
     try:
         data = download_object(item["storage_path"])
         if len(data) != int(item["size_bytes"]):
@@ -187,12 +196,12 @@ def process_file(item, engine_version):
             )[:500]
         else:
             values["scan_status"] = "clean"
-        update_record(file_id, values)
+        update_record(file_id, claim_token, values)
         print(json.dumps({"file_id": file_id, "status": values["scan_status"],
                           "malware": malware_result, "archive": archive_status}), flush=True)
     except Exception as exc:
         try:
-            update_record(file_id, {
+            update_record(file_id, claim_token, {
                 **claimed,
                 "malware_scan_status": "error",
                 "scanner_last_error": str(exc)[:500],
