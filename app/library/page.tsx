@@ -53,6 +53,19 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
         category: row.categories?.name || "Other",
         creator: row.profiles?.display_name || "Community creator",
       }));
+      if (listings.length) {
+        const { data: previewRows } = await supabase.from("listing_files")
+          .select("id,listing_id,created_at")
+          .in("listing_id", listings.map(item => item.id))
+          .eq("scan_status", "clean")
+          .in("mime_type", ["image/png", "image/jpeg", "image/webp"])
+          .order("created_at", { ascending: true });
+        const firstPreview = new Map<string, string>();
+        for (const file of previewRows || []) {
+          if (!firstPreview.has(file.listing_id)) firstPreview.set(file.listing_id, file.id);
+        }
+        listings = listings.map(item => ({ ...item, previewFileId: firstPreview.get(item.id) }));
+      }
     } else {
       backendUnavailable = true;
     }
