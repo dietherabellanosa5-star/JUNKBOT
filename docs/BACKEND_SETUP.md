@@ -27,7 +27,9 @@ Accepted file extensions: ZIP, MCPACK, MCADDON, PNG, JPG/JPEG, WEBP, OGG, MP3, W
 ## Remaining launch requirements
 - Integrate malware scanning and safe archive inspection before any file is released.
 - Add rate limits, quotas, and abuse prevention to the upload endpoint.
-- Build an admin file-review interface and a controlled signed-download process.
+- The admin quarantine queue is available at `/admin/uploads`; its API only permits admins to inspect metadata and reject/remove quarantined objects. It deliberately has no approve/mark-clean action.
+- `GET /api/download/[fileId]` issues a 60-second signed link only when the file's scan status is `clean`, its listing is `published`, and its version belongs to that listing. The object remains in the private quarantine bucket; direct public storage access is not enabled.
+- Integrate and test a real malware scanner and safe archive inspection worker before any process is allowed to mark a file `clean`. Until then, the download gate should deny all newly uploaded files.
 - Test RLS, storage access, upload rollback, and authorization with real Supabase accounts.
 - Complete privacy, retention, copyright takedown, and incident-response procedures.
 
