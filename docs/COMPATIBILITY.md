@@ -12,7 +12,7 @@ Every listing must declare exactly what it supports. A file being downloadable d
 ## Roblox limitations
 Minecraft Bedrock categories include add-ons, behavior packs, resource packs, texture packs, shaders/visuals, worlds/maps, skins, audio, UI/HUD, animations/particles, and creator tools. `.mcpack`, `.mcaddon`, and `.mcworld` files are treated as archive packages and must pass quarantine scanning and archive preflight. Device and renderer support varies, especially for shaders.
 
-The official Roblox client does not provide a universal third-party resource-pack or shader installation mechanism. JunkBot must not promise that arbitrary uploads can alter the official Roblox mobile or desktop client. Any Roblox-related content must use authorized workflows and accurately explain whether it is for Roblox Studio, a standalone viewer, or an external resource.
+The official Roblox client does not provide a universal third-party resource-pack or shader installation mechanism. JunkBot must not promise that arbitrary uploads can alter the official Roblox mobile or desktop client. Roblox Studio categories cover plugins, models/assets, scripts/templates, UI, and audio. Creators must state the Studio version or supported workflow where relevant, include source/usage instructions, and only distribute content they created or are licensed to share. Scripts are source resources for use in Studio projects; JunkBot does not inject code into Roblox clients, bypass platform protections, or distribute exploit executors. Any Roblox-related content must use authorized workflows and accurately explain whether it is for Roblox Studio, a standalone viewer, or an external resource.
 
 ## Upload safety
 - Accept only documented file formats and enforce size limits.
