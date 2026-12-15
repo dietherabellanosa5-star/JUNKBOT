@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft, Upload, Plus, RefreshCw } from "lucide-react";
+import PreviewManager from "./preview-manager";
 import { getSupabaseBrowserClient } from "../../../../../lib/supabase/client";
 
 type Version = { id:string; version:string; changelog:string; min_app_version:string|null; created_at:string };
@@ -92,6 +93,7 @@ export default function ListingVersionsPage(){
       <h1 className="library-title">Versions & files</h1>
       <p className="library-subtitle">Create version records and upload compatible files into private quarantine.</p>
       {loading?<div className="empty-results">Loading versions...</div>:error&&versions.length===0&&uploads.length===0?<div className="notice-panel">{error}</div>:<>
+        <PreviewManager listingId={listingId} />
         <div className="dashboard-panel">
           <div className="dashboard-panel-head"><h2>Create a version</h2></div>
           <form className="creator-form" onSubmit={addVersion}>
