@@ -1,8 +1,9 @@
 import {
   ArrowRight, AudioLines, Blocks, Box, ChevronRight, Cloud,
-  Compass, Download, Gamepad2, Leaf, Search, ShieldCheck,
-  Sparkles, UploadCloud, UserRound, WandSparkles
+  Compass, Gamepad2, Search, ShieldCheck, Sparkles,
+  UploadCloud, UserRound, WandSparkles
 } from "lucide-react";
+import { getSupabaseServerClient } from "../lib/supabase/server";
 
 const categories = [
   { name: "Mods & Add-ons", detail: "Gameplay extensions and community creations", icon: Blocks },
@@ -11,12 +12,6 @@ const categories = [
   { name: "Sounds & Music", detail: "Audio packs and scene soundtracks", icon: AudioLines },
   { name: "Animations", detail: "Motion, effects, and character assets", icon: WandSparkles },
   { name: "Worlds & Scenes", detail: "Maps and compatible 3D environments", icon: Compass },
-];
-
-const featured = [
-  { title: "Verdant Atmosphere", kind: "Visual preset", creator: "JunkBot Studio", tag: "Viewer compatible", tone: "mint" },
-  { title: "Cinematic Sound Kit", kind: "Audio pack", creator: "Northstar Audio", tag: "Audio resource", tone: "forest" },
-  { title: "Low-Poly Adventure Set", kind: "3D asset pack", creator: "BlockFoundry", tag: "3D assets", tone: "sage" },
 ];
 
 export default function Home() {
@@ -57,8 +52,8 @@ export default function Home() {
 
       <section className="featured-section">
         <div className="section section-inner">
-          <div className="section-heading"><div><div className="section-kicker">HANDPICKED</div><h2>Featured discoveries</h2><p>A preview of the kinds of community content JunkBot will host.</p></div><a className="text-link" href="/library">Explore library <ChevronRight size={17}/></a></div>
-          <div className="featured-grid">{featured.map((item) => <article className="feature-card" key={item.title}><div className={`feature-art ${item.tone}`}><div className="art-orb"/><div className="art-lines"/><span className="art-label">JUNKBOT / COMMUNITY</span></div><div className="feature-info"><span className="feature-kind">{item.kind}</span><h3>{item.title}</h3><p>by {item.creator}</p><div className="feature-foot"><span className="compat"><ShieldCheck size={13}/>{item.tag}</span><span className="preview-label">Concept preview</span></div></div></article>)}</div>
+          <div className="section-heading"><div><div className="section-kicker">HANDPICKED</div><h2>Featured discoveries</h2><p>Recently published creations from the JunkBot community.</p></div><a className="text-link" href="/library">Explore library <ChevronRight size={17}/></a></div>
+          {featured.length ? <div className="featured-grid">{featured.map((item, index) => <article className="feature-card" key={item.id}><a href={"/content/"+item.slug} className={`feature-art ${["mint","forest","sage"][index]}`} aria-label={"View "+item.title}><div className="art-orb"/><div className="art-lines"/><span className="art-label">JUNKBOT / COMMUNITY</span></a><div className="feature-info"><span className="feature-kind">{item.kind}</span><h3>{item.title}</h3><p>by {item.creator}</p><div className="feature-foot"><span className="compat"><ShieldCheck size={13}/>{item.tag}</span><a className="preview-label" href={"/content/"+item.slug}>View listing</a></div></div></article>)}</div> : <div className="empty-results">No published community listings yet. Be among the first creators to publish when the marketplace opens.</div>}
         </div>
       </section>
 
