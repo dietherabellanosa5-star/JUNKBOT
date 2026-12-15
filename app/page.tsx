@@ -38,7 +38,7 @@ export default async function Home() {
     <main>
       <header className="topbar">
         <a className="brand" href="#"><span className="brand-mark"><Gamepad2 size={23}/></span><span>Junk<span className="brand-accent">Bot</span></span></a>
-        <nav className="nav-links"><a className="active" href="#discover">Discover</a><a href="#categories">Categories</a><a href="#creators">Creators</a></nav>
+        <nav className="nav-links"><a className="active" href="#discover">Discover</a><a href="#categories">Categories</a><a href="/creators">Creators</a></nav>
         <div className="top-actions"><NotificationBell/><a className="creator-link" href="#creators"><UploadCloud size={16}/> Publish content</a><a className="sign-in" href="#account"><UserRound size={16}/> Sign in</a></div>
       </header>
 
