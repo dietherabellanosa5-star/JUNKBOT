@@ -14,7 +14,25 @@ const categories = [
   { name: "Worlds & Scenes", detail: "Maps and compatible 3D environments", icon: Compass },
 ];
 
-export default function Home() {
+export const dynamic = "force-dynamic";
+
+export default async function Home() {
+  const supabase = await getSupabaseServerClient();
+  let featured: { id:string; slug:string; title:string; kind:string; creator:string; tag:string }[] = [];
+  if (supabase) {
+    const { data } = await supabase
+      .from("listings")
+      .select("id,slug,title,compatibility,categories(name),profiles!listings_creator_id_fkey(display_name)")
+      .eq("status", "published")
+      .order("published_at", { ascending: false })
+      .limit(3);
+    featured = (data || []).map((row: any) => ({
+      id: row.id, slug: row.slug, title: row.title,
+      kind: row.categories?.name || "Community content",
+      creator: row.profiles?.display_name || "Community creator",
+      tag: String(row.compatibility || "community").replaceAll("_", " "),
+    }));
+  }
   return (
     <main>
       <header className="topbar">
