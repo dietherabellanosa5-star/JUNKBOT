@@ -61,9 +61,18 @@ class ArchiveInspectionTests(unittest.TestCase):
 
 
 from unittest.mock import patch
-from worker import update_record
+from worker import update_record, claim_batch
 
 class ScannerClaimFencingTests(unittest.TestCase):
+    @patch("worker.api_request")
+    def test_claim_batch_requests_one_file(self, mocked_request):
+        mocked_request.return_value = b"[]"
+        self.assertEqual(claim_batch(), [])
+        mocked_request.assert_called_once_with(
+            "rpc/claim_quarantined_files", "POST", {"p_limit": 1}
+        )
+
+
     @patch("worker.api_request")
     def test_update_is_scoped_to_claim_token(self, mocked_request):
         mocked_request.return_value = b'[{"id":"file-1"}]'
