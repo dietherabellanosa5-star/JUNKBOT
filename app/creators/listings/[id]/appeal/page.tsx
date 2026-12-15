@@ -1,6 +1,7 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft, Send, ShieldAlert } from "lucide-react";
@@ -73,17 +74,17 @@ export default function ListingAppealPage() {
           <div className="application-top"><div><span className="feature-kind">LISTING</span><h2>{listing.title}</h2></div><span className="pending-pill">{listing.status.replace(/_/g, " ")}</span></div>
           {listing.rejection_reason && <p className="application-message"><strong>Moderator reason:</strong> {listing.rejection_reason}</p>}
         </article>
-        {appeal ? <article className="application-card">
+        {appeal && appeal.status !== "denied" ? <article className="application-card">
           <div className="application-top"><div><span className="feature-kind">APPEAL STATUS</span><h2>{appeal.status.replace(/_/g, " ")}</h2></div><span className="pending-pill">{new Date(appeal.created_at).toLocaleDateString()}</span></div>
           <p className="application-message">{appeal.reason}</p>
           {appeal.admin_note && <p className="application-message"><strong>Moderator response:</strong> {appeal.admin_note}</p>}
           <p className="library-disclaimer">A new appeal can be submitted after the current case is no longer open or under review.</p>
-        </article> : ["rejected", "removed"].includes(listing.status) ? <form className="application-card" onSubmit={submit}>
+        </article> : ["rejected", "removed"].includes(listing.status) ? <>{appeal && <p className="library-disclaimer">Your previous appeal was denied. You may submit a new appeal with additional context.</p>}<form className="application-card" onSubmit={submit}>
           <label className="review-note">Why should this decision be reconsidered?
             <textarea required minLength={20} maxLength={3000} rows={6} value={reason} onChange={e => setReason(e.target.value)} placeholder="Explain the context, corrections made, or information the reviewer may have missed."/>
           </label>
           <div className="review-actions"><button className="button primary" disabled={saving || reason.trim().length < 20}><Send size={16}/>{saving ? "Submitting..." : "Submit appeal"}</button></div>
-        </form> : <div className="notice-panel"><ShieldAlert size={19}/><p>This listing is not currently eligible for an appeal. Only rejected or removed listings can be appealed.</p></div>}
+        </form></> : <div className="notice-panel"><ShieldAlert size={19}/><p>This listing is not currently eligible for an appeal. Only rejected or removed listings can be appealed.</p></div>}
       </>}
       {error && listing && <p className="form-status" role="alert">{error}</p>}
       {notice && <p className="form-status" role="status">{notice}</p>}
