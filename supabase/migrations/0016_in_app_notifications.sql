@@ -5,6 +5,7 @@ alter table public.notifications
  add column if not exists href text not null default '/notifications';
 alter table public.notifications alter column listing_id drop not null;
 alter table public.notifications alter column version_id drop not null;
+drop policy if exists "Users mark their own notifications read" on public.notifications;
 alter table public.notifications drop constraint if exists notification_title_length;
 alter table public.notifications add constraint notification_title_length check(char_length(title) between 1 and 160);
 alter table public.notifications drop constraint if exists notification_message_length;
