@@ -45,3 +45,18 @@ The service-role key is available only inside the private worker container. Neve
 - Archive preflight is a structural safety check, not a guarantee that a mod is compatible or trustworthy. Human moderation and rights review are still required.
 - Automatic retries stop after five attempts. Investigate failures before retrying through a trusted server-side maintenance process.
 - The scanner is not active until an operator deploys this stack, applies the migrations, and verifies a harmless test file and a standard antivirus test fixture in a non-production test project.
+
+## Orphaned private-object cleanup
+
+The worker can identify objects in `listing-quarantine` that are older than a grace period and have no matching `listing_files.storage_path` record. This is intended to clean up objects left behind by interrupted uploads or failed rollback operations. It never deletes an object that still has a metadata row.
+
+Cleanup is disabled unless explicitly enabled. Start with a dry run:
+
+```env
+ORPHAN_CLEANUP_ENABLED=true
+ORPHAN_CLEANUP_DRY_RUN=true
+ORPHAN_CLEANUP_GRACE_HOURS=48
+ORPHAN_CLEANUP_INTERVAL_SECONDS=21600
+```
+
+Review the worker logs for `orphan_candidate` entries. Only after validating the candidate list in a non-production project should an operator set `ORPHAN_CLEANUP_DRY_RUN=false`. The grace period is clamped to at least 24 hours, and the worker gathers the full candidate page set before deleting anything to avoid pagination shifts. Keep cleanup disabled until the storage API permissions and candidate list have been verified.
