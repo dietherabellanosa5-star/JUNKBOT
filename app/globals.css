@@ -158,3 +158,23 @@
 .notification-bell-count{position:absolute;top:-6px;right:-6px;display:grid;place-items:center;min-width:17px;height:17px;padding:0 4px;border:2px solid #0b1b12;border-radius:20px;background:#a9d9b4;color:#092012;font-size:9px;font-weight:800;line-height:1}
 .top-actions .notification-bell-link{margin-right:2px}
 @media(max-width:520px){.notification-bell-link{width:34px;height:34px}}
+
+
+/* Public creator discovery directory */
+.creator-directory{max-width:1120px}
+.creator-directory-summary{display:flex;align-items:center;gap:8px;margin:22px 0 15px;color:#a9d9b4;font-size:12px}
+.creator-directory-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.creator-directory-card{display:flex;align-items:flex-start;gap:13px;min-width:0;padding:17px;border:1px solid var(--line);border-radius:12px;background:#102117}
+.creator-directory-avatar{display:grid;place-items:center;flex:none;width:48px;height:48px;border:1px solid #477652;border-radius:13px;background:#1a3a25;color:#b8e8c2;font-size:20px;font-weight:800}
+.creator-directory-copy{min-width:0;flex:1}
+.creator-directory-copy h2{margin:1px 0 3px;color:#eaf5ec;font:600 15px 'Space Grotesk',sans-serif;overflow-wrap:anywhere}
+.creator-directory-copy>span{color:#8fa394;font-size:10px}
+.creator-directory-copy>p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:9px 0;color:#b6c9ba;font-size:11px;line-height:1.55;overflow-wrap:anywhere}
+.creator-directory-meta{display:flex;align-items:center;gap:6px;color:#9bc9a5;font-size:10px}
+.creator-directory-open{display:grid;place-items:center;flex:none;width:32px;height:32px;border:1px solid var(--line);border-radius:8px;color:#a9d9b4}
+.creator-directory-open:hover{border-color:#83d39a;background:#183322}
+.creator-directory-cta{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:30px;padding:20px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(120deg,#11271a,#0d1d14)}
+.creator-directory-cta strong{color:#eaf5ec;font:600 15px 'Space Grotesk',sans-serif}
+.creator-directory-cta p{margin:6px 0 0;color:#8fa394;font-size:11px;line-height:1.5}
+.creator-directory-cta .button{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+@media(max-width:680px){.creator-directory-grid{grid-template-columns:1fr}.creator-directory-card{padding:14px}.creator-directory-cta{align-items:flex-start;flex-direction:column}.creator-directory-cta .button{width:100%;justify-content:center}}
