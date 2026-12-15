@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
 import { getSupabaseServerClient } from "../../../lib/supabase/server";
+import ReportForm from "./report-form";
 
 export const dynamic = "force-dynamic";
 
@@ -9,7 +10,7 @@ export default async function ContentPage({ params }: { params: Promise<{slug:st
   const { slug } = await params;
   const supabase = await getSupabaseServerClient();
   if (!supabase) {
-    return <main className="library-page"><section className="section"><h1 className="library-title">Catalog unavailable</h1><p className="library-subtitle">The live JunkBot catalog is not configured yet.</p><Link className="button secondary" href="/library">Back to library</Link></section></main>;
+    return <main className="library-page"><section className="section"><h1 className="library-title">Catalog unavailable</h1><p className="library-subtitle">The live JunkBot catalog is not configured yet.</p><ReportForm listingId={item.id}/><Link className="button secondary" href="/library">Back to library</Link></section></main>;
   }
 
   const { data: item, error } = await supabase
