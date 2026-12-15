@@ -10,10 +10,10 @@ type Category = { id: string; name: string; slug: string };
 type Listing = { id: string; creator_id: string; category_id: string | null; title: string; short_description: string; description: string; compatibility: string; supported_platforms: string[]; supported_game_versions: string; installation_instructions: string; status: string };
 
 
-const compatibilityLabel: Record<string,string> = { minecraft_bedrock:"Minecraft Bedrock", roblox_studio_asset:"Roblox Studio", junkbot_viewer:"JunkBot Viewer", external_resource:"External resource", documentation:"Documentation" };
+const compatibilityLabel: Record<string,string> = { minecraft_bedrock:"Minecraft Bedrock", roblox_studio_asset:"Roblox platform content", junkbot_viewer:"JunkBot Viewer", external_resource:"External resource", documentation:"Documentation" };
 function compatibilityForCategory(slug:string) {
   if (["minecraft-addons","behavior-packs","resource-packs","texture-packs","shaders","worlds-maps","skins","sounds-music","ui-hud","animations"].includes(slug)) return "minecraft_bedrock";
-  if (["roblox-plugins","roblox-models-assets","roblox-scripts-templates","roblox-ui-audio"].includes(slug)) return "roblox_studio_asset";
+  if (["roblox-plugins","roblox-models-assets","roblox-scripts-templates","roblox-ui-audio","roblox-experience-addons","roblox-visual-guides","roblox-game-guides"].includes(slug)) return "roblox_studio_asset";
   return "external_resource";
 }
 function makeSlug(value: string) { return value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80); }
@@ -93,8 +93,8 @@ export default function EditCreatorListingPage() {
         <label>Full description<textarea required minLength={10} maxLength={12000} rows={7} value={description} onChange={e=>setDescription(e.target.value)}/></label>
         <label>Category<select required value={categoryId} onChange={e=>{const selected=categories.find(c=>c.id===e.target.value);setCategoryId(e.target.value);setCompatibility(compatibilityForCategory(selected?.slug||""));}}>{categories.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
         <label>Target platform<input readOnly value={compatibilityLabel[compatibility]||"Choose a category"}/></label>
-        <label>Supported platforms<input value={platforms} onChange={e=>setPlatforms(e.target.value)} placeholder="Android, Windows"/></label>
-        <label>Supported game versions <span>Up to 500 characters.</span><input maxLength={500} value={gameVersions} onChange={e=>setGameVersions(e.target.value)} placeholder="Bedrock 1.21.x or Roblox Studio"/></label>
+        <label>Supported platforms / experiences <span>For Roblox, name the exact experience(s) this resource supports.</span><input value={platforms} onChange={e=>setPlatforms(e.target.value)} placeholder="Android, Windows, or Roblox experience name"/></label>
+        <label>Supported game versions <span>Up to 500 characters.</span><input maxLength={500} value={gameVersions} onChange={e=>setGameVersions(e.target.value)} placeholder="Bedrock 1.21.x or Roblox experience/version"/></label>
         <label>Installation / import instructions <span>Up to 8,000 characters.</span><textarea required minLength={10} maxLength={8000} rows={6} value={installationInstructions} onChange={e=>setInstallationInstructions(e.target.value)}/></label>
         <button className="button primary" type="submit" disabled={saving||!categoryId}><Save size={16}/>{saving?"Saving...":"Save changes"}</button>
         {error&&<p className="form-status" role="alert">{error}</p>}
