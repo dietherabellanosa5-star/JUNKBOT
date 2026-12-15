@@ -184,8 +184,8 @@ def cleanup_orphaned_objects():
         offset += page_size
 
     offset = 0
-    deleted = 0
-    inspected = 0
+    orphan_candidates = []
+    page_size = 1000
     while True:
         query = urllib.parse.urlencode({
             "select": "name,created_at",
@@ -195,8 +195,6 @@ def cleanup_orphaned_objects():
             "offset": offset,
         })
         objects = json.loads(api_request("storage.objects?" + query).decode("utf-8"))
-        if not objects:
-            break
         for obj in objects:
             name = obj.get("name")
             created_at = obj.get("created_at")
@@ -206,20 +204,23 @@ def cleanup_orphaned_objects():
                 created = datetime.fromisoformat(created_at.replace("Z", "+00:00"))
             except ValueError:
                 continue
-            if created.timestamp() >= cutoff or name in referenced:
-                continue
-            inspected += 1
-            if os.getenv("ORPHAN_CLEANUP_DRY_RUN", "true").lower() != "false":
-                print(json.dumps({"orphan_candidate": name, "action": "dry_run"}), flush=True)
-                continue
-            encoded = urllib.parse.quote(name, safe="/")
-            api_request("object/listing-quarantine/" + encoded, "DELETE", storage=True)
-            deleted += 1
-            print(json.dumps({"orphan_removed": name}), flush=True)
+            if created.timestamp() < cutoff and name not in referenced:
+                orphan_candidates.append(name)
         if len(objects) < page_size:
             break
         offset += page_size
-    print(json.dumps({"orphan_cleanup": "complete", "candidates": inspected,
+
+    deleted = 0
+    dry_run = os.getenv("ORPHAN_CLEANUP_DRY_RUN", "true").lower() != "false"
+    for name in orphan_candidates:
+        if dry_run:
+            print(json.dumps({"orphan_candidate": name, "action": "dry_run"}), flush=True)
+            continue
+        encoded = urllib.parse.quote(name, safe="/")
+        api_request("object/listing-quarantine/" + encoded, "DELETE", storage=True)
+        deleted += 1
+        print(json.dumps({"orphan_removed": name}), flush=True)
+    print(json.dumps({"orphan_cleanup": "complete", "candidates": len(orphan_candidates),
                       "deleted": deleted, "grace_hours": grace_hours,
                       "dry_run": os.getenv("ORPHAN_CLEANUP_DRY_RUN", "true").lower() != "false"}), flush=True)
 
