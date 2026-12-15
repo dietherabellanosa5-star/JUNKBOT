@@ -154,9 +154,17 @@ export async function POST(request: Request) {
   }
 
   const { data: listing, error: listingError } = await admin.from("listings")
-    .select("id,creator_id,status").eq("id", listingId).maybeSingle();
+    .select("id,creator_id,status,compatibility").eq("id", listingId).maybeSingle();
   if (listingError || !listing || listing.creator_id !== user.id || !["draft", "rejected"].includes(listing.status)) {
     return NextResponse.json({ error: "You can only upload to your own draft or rejected listing." }, { status: 403 });
+  }
+  const robloxOnlyExtensions = ["rbxm", "rbxmx", "rbxl", "rbxlx", "lua", "luau"];
+  const bedrockOnlyExtensions = ["mcpack", "mcaddon", "mcworld"];
+  if (listing.compatibility === "minecraft_bedrock" && robloxOnlyExtensions.includes(ext)) {
+    return NextResponse.json({ error: "This is a Minecraft Bedrock listing. Roblox Studio files cannot be uploaded here." }, { status: 415 });
+  }
+  if (listing.compatibility === "roblox_studio_asset" && bedrockOnlyExtensions.includes(ext)) {
+    return NextResponse.json({ error: "This is a Roblox Studio listing. Minecraft Bedrock packages cannot be uploaded here." }, { status: 415 });
   }
   const { data: version, error: versionError } = await admin.from("listing_versions")
     .select("id").eq("id", versionId).eq("listing_id", listingId).maybeSingle();
