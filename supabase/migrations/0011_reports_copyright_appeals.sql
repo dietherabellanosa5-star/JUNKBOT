@@ -55,9 +55,8 @@ with check (
   and status = 'open'
   and admin_note = ''
   and char_length(btrim(reason)) between 20 and 3000
-  and (false or true) -- policy remains limited to the creator-owned listing above
 
-  );
+);
 create policy "Creators and admins read appeals"
 on public.creator_appeals for select to authenticated
 using (creator_id = auth.uid() or public.is_admin());
