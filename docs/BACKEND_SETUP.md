@@ -4,7 +4,7 @@ JunkBot uses Supabase for PostgreSQL, authentication, and private object storage
 
 ## Create the project
 1. Create a Supabase project.
-2. Run the SQL migrations in order: `0001_initial_schema.sql` through `0008_scanner_worker_claims.sql`.
+2. Run the SQL migrations in order: `0001_initial_schema.sql` through `0009_scanner_claim_fencing.sql`.
 3. In Project Settings -> API, copy the project URL and publishable/anon key.
 4. Add those values to `.env.local` using `.env.example`.
 5. Add the Supabase service-role key as `SUPABASE_SERVICE_ROLE_KEY` only to the server environment. Never prefix it with `NEXT_PUBLIC_`, commit it, or put it in browser code.
@@ -25,7 +25,7 @@ Accepted file extensions: ZIP, MCPACK, MCADDON, PNG, JPG/JPEG, WEBP, OGG, MP3, W
 **Quarantine is not malware scanning.** ZIP-based content may contain unsafe files, and signature checks do not prove a file is safe. No public download or automatic extraction is enabled. Do not change a file's scan status to clean until a real malware scanner and archive inspection process has been integrated and tested. Migration 0007 adds malware/archive result fields and a database guard: only a service-role server process can transition a file to clean, and it must provide scanner name/version, completion time, a clean malware result, and a passed archive inspection for ZIP/MCPACK/MCADDON files. Existing clean records are returned to quarantine by that migration. The service-role key is required only on the server.
 
 ## Remaining launch requirements
-- Deploy the private ClamAV worker described in `scanner/README.md` with `docker-compose.scanner.yml`. Migration 0008 adds atomic claims and retry limits. The worker must be running and tested before uploads can be released.
+- Deploy the private ClamAV worker described in `scanner/README.md` with `docker-compose.scanner.yml`. Migrations 0008–0009 add atomic claims, retry limits, and per-claim fencing tokens so expired workers cannot overwrite a newer scan. The worker must be running and tested before uploads can be released.
 - Extend abuse controls with IP-level throttling, monitoring, and configurable quotas; the current per-account limit is 10 attempts per rolling hour.
 - The admin quarantine queue is available at `/admin/uploads`; its API only permits admins to inspect metadata and reject/remove quarantined objects. It deliberately has no approve/mark-clean action.
 - `GET /api/download/[fileId]` issues a 60-second signed link only when the file's scan status is `clean`, its listing is `published`, and its version belongs to that listing. The object remains in the private quarantine bucket; direct public storage access is not enabled.
