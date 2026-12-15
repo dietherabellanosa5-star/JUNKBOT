@@ -30,7 +30,8 @@ export default function CreatorDashboardPage(){
       supabase.from("profiles").select("role").eq("id",user.id).maybeSingle(),
       supabase.from("creator_applications").select("id,display_name,status,reviewer_note,created_at").eq("user_id",user.id).order("created_at",{ascending:false}),
       supabase.from("listings").select("id,title,slug,status,updated_at,rejection_reason").eq("creator_id",user.id).order("updated_at",{ascending:false}),
-      supabase.from("creator_appeals").select("id,listing_id,reason,status,admin_note,created_at").eq("creator_id",user.id).order("created_at",{ascending:false})
+      supabase.from("creator_appeals").select("id,listing_id,reason,status,admin_note,created_at").eq("creator_id",user.id).order("created_at",{ascending:false}),
+      supabase.from("creator_moderation_events").select("id,event_type,reason,expires_at,created_at").eq("creator_id",user.id).order("created_at",{ascending:false}).limit(50)
     ]);
     if(profileResult.error||applicationResult.error||listingResult.error||appealResult.error||moderationResult.error)setError("Could not load all dashboard information. Confirm the database migrations and access policies are installed.");
     else{setRole(profileResult.data?.role||"user");setApplications((applicationResult.data||[]) as Application[]);setListings((listingResult.data||[]) as Listing[]);setAppeals((appealResult.data||[]) as Appeal[]);setModerationEvents((moderationResult.data||[]) as ModerationEvent[]);setError("");}
