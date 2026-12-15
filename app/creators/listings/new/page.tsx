@@ -28,8 +28,8 @@ export default function NewCreatorListingPage() {
   const [shortDescription, setShortDescription] = useState("");
   const [description, setDescription] = useState("");
   const [categoryId, setCategoryId] = useState("");
-  const [compatibility, setCompatibility] = useState("minecraft_bedrock");
-  const [platforms, setPlatforms] = useState("Android, Windows");
+  const [compatibility, setCompatibility] = useState("");
+  const [platforms, setPlatforms] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -109,8 +109,8 @@ export default function NewCreatorListingPage() {
           <label>Short description <span>Up to 180 characters</span><input maxLength={180} value={shortDescription} onChange={(event) => setShortDescription(event.target.value)} placeholder="A concise summary shown in marketplace cards."/></label>
           <label>Full description <span>Explain what is included, how it works, and any requirements.</span><textarea required minLength={10} maxLength={12000} rows={7} value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Describe the content and its intended use."/></label>
           <label>Category<select required value={categoryId} onChange={(event) => setCategoryId(event.target.value)}>{categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
-          <label>Compatibility<select value={compatibility} onChange={(event) => setCompatibility(event.target.value)}>{compatibilityOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
-          <label>Supported platforms <span>Separate values with commas.</span><input value={platforms} onChange={(event) => setPlatforms(event.target.value)} placeholder="Android, Windows"/></label>
+          <label>Compatibility<select required value={compatibility} onChange={(event) => setCompatibility(event.target.value)}><option value="" disabled>Choose the target platform</option>{compatibilityOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
+          <label>Supported platforms <span>Separate values with commas.</span><input value={platforms} onChange={(event) => setPlatforms(event.target.value)} placeholder="e.g. Bedrock Android, Windows or Roblox Studio"/></label>
           <button className="button primary" type="submit" disabled={saving || !categoryId}><Save size={16}/>{saving ? "Saving draft..." : "Save private draft"}</button>
           {error && <p className="form-status" role="alert">{error}</p>}
           {message && <p className="form-status" role="status">{message} <Link className="text-link" href="/creators/dashboard">Return to dashboard</Link></p>}
