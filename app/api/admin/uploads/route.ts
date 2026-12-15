@@ -30,7 +30,7 @@ export async function GET() {
   const ctx = await clients();
   if ("error" in ctx) return NextResponse.json({ error: ctx.error }, { status: ctx.status || 503 });
   const { data, error } = await ctx.admin.from("listing_files")
-    .select("id,listing_id,version_id,original_filename,mime_type,size_bytes,sha256,scan_status,created_at,storage_path,listings(title,slug,creator_id),listing_versions(version)")
+    .select("id,listing_id,version_id,original_filename,mime_type,size_bytes,sha256,scan_status,created_at,storage_path,malware_scan_status,archive_inspection_status,scan_engine,scan_engine_version,scan_completed_at,scanner_attempts,scanner_last_error,listings(title,slug,creator_id),listing_versions(version)")
     .in("scan_status", ["quarantined", "rejected"])
     .order("created_at", { ascending: true }).limit(100);
   if (error) return NextResponse.json({ error: "Could not load the quarantine queue." }, { status: 500 });
