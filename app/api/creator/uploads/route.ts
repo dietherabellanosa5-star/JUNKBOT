@@ -108,7 +108,7 @@ export async function POST(request: Request) {
 
   let form: FormData;
   try {
-    form = await new Request(request.url, { method: "POST", headers: request.headers, body }).formData();
+    form = await new Request(request.url, { method: "POST", headers: request.headers, body: new Uint8Array(body) }).formData();
   } catch {
     return NextResponse.json({ error: "Invalid upload form." }, { status: 400 });
   }
