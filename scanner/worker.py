@@ -1,0 +1,193 @@
+import io
+import json
+import os
+import posixpath
+import re
+import socket
+import struct
+import time
+import urllib.parse
+import urllib.request
+import zipfile
+from datetime import datetime, timezone
+
+SUPABASE_URL = os.environ["SUPABASE_URL"].rstrip("/")
+SERVICE_KEY = os.environ["SUPABASE_SERVICE_ROLE_KEY"]
+CLAMD_HOST = os.getenv("CLAMD_HOST", "clamav")
+CLAMD_PORT = int(os.getenv("CLAMD_PORT", "3310"))
+POLL_SECONDS = int(os.getenv("POLL_SECONDS", "15"))
+MAX_DOWNLOAD = 50 * 1024 * 1024
+MAX_ENTRIES = 2000
+MAX_TOTAL_UNCOMPRESSED = 250 * 1024 * 1024
+MAX_ENTRY_UNCOMPRESSED = 100 * 1024 * 1024
+MAX_RATIO = 100
+ARCHIVE_EXTENSIONS = {".zip", ".mcpack", ".mcaddon"}
+NESTED_ARCHIVE_EXTENSIONS = {
+    ".zip", ".mcpack", ".mcaddon", ".7z", ".rar", ".tar", ".gz",
+    ".bz2", ".xz", ".jar", ".apk"
+}
+
+def api_request(path, method="GET", payload=None, storage=False):
+    base = SUPABASE_URL + ("/storage/v1/" if storage else "/rest/v1/")
+    data = None if payload is None else json.dumps(payload).encode("utf-8")
+    headers = {"apikey": SERVICE_KEY, "Authorization": "Bearer " + SERVICE_KEY}
+    if data is not None:
+        headers["Content-Type"] = "application/json"
+    if method == "PATCH":
+        headers["Prefer"] = "return=minimal"
+    req = urllib.request.Request(base + path, data=data, headers=headers, method=method)
+    with urllib.request.urlopen(req, timeout=90) as response:
+        return response.read()
+
+def claim_batch():
+    raw = api_request("rpc/claim_quarantined_files", "POST", {"p_limit": 5})
+    return json.loads(raw.decode("utf-8"))
+
+def download_object(storage_path):
+    encoded = urllib.parse.quote(storage_path, safe="/")
+    raw = api_request("object/listing-quarantine/" + encoded, storage=True)
+    if len(raw) > MAX_DOWNLOAD:
+        raise ValueError("Stored object exceeds scanner size limit")
+    return raw
+
+def clamd_command(command):
+    with socket.create_connection((CLAMD_HOST, CLAMD_PORT), timeout=15) as sock:
+        sock.sendall(b"z" + command.encode("ascii") + b"\0")
+        sock.settimeout(20)
+        response = sock.recv(4096)
+    return response.decode("utf-8", errors="replace").strip("\0\r\n ")
+
+def clam_scan(data):
+    with socket.create_connection((CLAMD_HOST, CLAMD_PORT), timeout=20) as sock:
+        sock.settimeout(180)
+        sock.sendall(b"zINSTREAM\0")
+        for offset in range(0, len(data), 1024 * 1024):
+            chunk = data[offset:offset + 1024 * 1024]
+            sock.sendall(struct.pack("!I", len(chunk)))
+            sock.sendall(chunk)
+        sock.sendall(struct.pack("!I", 0))
+        chunks = []
+        while True:
+            part = sock.recv(4096)
+            if not part:
+                break
+            chunks.append(part)
+            if b"\0" in part or b"\n" in part:
+                break
+    result = b"".join(chunks).decode("utf-8", errors="replace").strip("\0\r\n ")
+    if result.endswith(" OK"):
+        return "clean", result
+    if result.endswith(" FOUND"):
+        return "infected", result
+    raise RuntimeError("ClamAV scan failed: " + result[:300])
+
+def inspect_archive(data):
+    try:
+        with zipfile.ZipFile(io.BytesIO(data), "r") as archive:
+            infos = archive.infolist()
+            if len(infos) > MAX_ENTRIES:
+                return False, "Archive contains too many entries"
+            total = 0
+            seen = set()
+            for info in infos:
+                raw_name = info.filename.replace("\\", "/")
+                if "\x00" in raw_name or raw_name.startswith("/") or re.match(r"^[a-zA-Z]:", raw_name):
+                    return False, "Archive contains an absolute or invalid path"
+                normalized = posixpath.normpath(raw_name)
+                if normalized in ("", ".") or normalized == ".." or normalized.startswith("../"):
+                    return False, "Archive contains a path traversal entry"
+                key = normalized.casefold()
+                if key in seen:
+                    return False, "Archive contains duplicate paths"
+                seen.add(key)
+                mode = (info.external_attr >> 16) & 0xFFFF
+                if mode and (mode & 0o170000) == 0o120000:
+                    return False, "Archive contains a symbolic link"
+                if info.flag_bits & 0x1:
+                    return False, "Encrypted archive entries are not accepted"
+                if info.file_size > MAX_ENTRY_UNCOMPRESSED:
+                    return False, "Archive entry exceeds the uncompressed size limit"
+                total += info.file_size
+                if total > MAX_TOTAL_UNCOMPRESSED:
+                    return False, "Archive exceeds the total uncompressed size limit"
+                if info.file_size and info.compress_size == 0:
+                    return False, "Archive has an invalid compression size"
+                if info.compress_size and info.file_size / info.compress_size > MAX_RATIO:
+                    return False, "Archive exceeds the compression ratio limit"
+                suffix = posixpath.splitext(normalized)[1].lower()
+                if suffix in NESTED_ARCHIVE_EXTENSIONS:
+                    return False, "Nested archive files are not accepted"
+                if not info.is_dir() and mode and (mode & 0o170000) not in (0, 0o100000):
+                    return False, "Archive contains a special filesystem entry"
+            return True, "Archive structure passed preflight"
+    except (zipfile.BadZipFile, OSError, RuntimeError, ValueError) as exc:
+        return False, "Archive could not be safely inspected: " + str(exc)[:180]
+
+def update_record(file_id, values):
+    query = urllib.parse.urlencode({"id": "eq." + file_id})
+    api_request("listing_files?" + query, "PATCH", values)
+
+def process_file(item, engine_version):
+    file_id = item["id"]
+    claimed = {"scanner_claimed_at": None}
+    try:
+        data = download_object(item["storage_path"])
+        if len(data) != int(item["size_bytes"]):
+            raise ValueError("Downloaded object size does not match metadata")
+        malware_result, malware_message = clam_scan(data)
+        extension = os.path.splitext(item["original_filename"])[1].lower()
+        archive_status = "not_required"
+        archive_ok = True
+        archive_message = "Archive inspection not required"
+        if extension in ARCHIVE_EXTENSIONS:
+            archive_ok, archive_message = inspect_archive(data)
+            archive_status = "passed" if archive_ok else "rejected"
+
+        now = datetime.now(timezone.utc).isoformat()
+        values = {
+            **claimed,
+            "malware_scan_status": malware_result,
+            "archive_inspection_status": archive_status,
+            "scan_engine": "ClamAV",
+            "scan_engine_version": engine_version,
+            "scan_completed_at": now,
+            "scanner_last_error": None,
+        }
+        if malware_result == "infected" or not archive_ok:
+            values["scan_status"] = "rejected"
+            values["scanner_last_error"] = (
+                malware_message if malware_result == "infected" else archive_message
+            )[:500]
+        else:
+            values["scan_status"] = "clean"
+        update_record(file_id, values)
+        print(json.dumps({"file_id": file_id, "status": values["scan_status"],
+                          "malware": malware_result, "archive": archive_status}), flush=True)
+    except Exception as exc:
+        try:
+            update_record(file_id, {
+                **claimed,
+                "malware_scan_status": "error",
+                "scanner_last_error": str(exc)[:500],
+            })
+        except Exception as update_exc:
+            print(json.dumps({"file_id": file_id, "error": str(exc)[:300],
+                              "update_error": str(update_exc)[:200]}), flush=True)
+        else:
+            print(json.dumps({"file_id": file_id, "error": str(exc)[:500]}), flush=True)
+
+def main():
+    while True:
+        try:
+            version = clamd_command("VERSION")
+            if not version.startswith("ClamAV "):
+                raise RuntimeError("Unexpected ClamAV version response: " + version)
+            batch = claim_batch()
+            for item in batch:
+                process_file(item, version)
+        except Exception as exc:
+            print(json.dumps({"worker_error": str(exc)[:500]}), flush=True)
+        time.sleep(POLL_SECONDS)
+
+if __name__ == "__main__":
+    main()
