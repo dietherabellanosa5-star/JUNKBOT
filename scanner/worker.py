@@ -1,3 +1,5 @@
+import hashlib
+import hmac
 import io
 import json
 import os
@@ -155,6 +157,10 @@ def process_file(item, engine_version):
         data = download_object(item["storage_path"])
         if len(data) != int(item["size_bytes"]):
             raise ValueError("Downloaded object size does not match metadata")
+        expected_hash = item.get("sha256")
+        actual_hash = hashlib.sha256(data).hexdigest()
+        if not expected_hash or not hmac.compare_digest(actual_hash, str(expected_hash).lower()):
+            raise ValueError("Downloaded object SHA-256 does not match upload metadata")
         malware_result, malware_message = clam_scan(data)
         extension = os.path.splitext(item["original_filename"])[1].lower()
         archive_status = "not_required"
