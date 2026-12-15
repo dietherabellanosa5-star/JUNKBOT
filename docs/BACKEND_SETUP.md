@@ -4,7 +4,7 @@ JunkBot uses Supabase for PostgreSQL, authentication, and private object storage
 
 ## Create the project
 1. Create a Supabase project.
-2. Run the SQL migrations in order: `0001_initial_schema.sql` through `0005_harden_upload_permissions.sql`.
+2. Run the SQL migrations in order: `0001_initial_schema.sql` through `0006_creator_upload_quota.sql`.
 3. In Project Settings -> API, copy the project URL and publishable/anon key.
 4. Add those values to `.env.local` using `.env.example`.
 5. Add the Supabase service-role key as `SUPABASE_SERVICE_ROLE_KEY` only to the server environment. Never prefix it with `NEXT_PUBLIC_`, commit it, or put it in browser code.
@@ -20,13 +20,13 @@ JunkBot uses Supabase for PostgreSQL, authentication, and private object storage
 ## Quarantined uploads
 The server endpoint is `POST /api/creator/uploads`. It expects multipart form fields `file`, `listingId`, and `versionId`. It requires a signed-in approved creator, ownership of a draft/rejected listing, and a version belonging to that listing.
 
-Accepted file extensions: ZIP, MCPACK, MCADDON, PNG, JPG/JPEG, WEBP, OGG, MP3, WAV, and GLB. Maximum file size is 50 MB. The route checks file signatures, creates a random storage path, calculates SHA-256, stores the object in the private `listing-quarantine` bucket, and records it with `scan_status = quarantined`.
+Accepted file extensions: ZIP, MCPACK, MCADDON, PNG, JPG/JPEG, WEBP, OGG, MP3, WAV, and GLB. Maximum file size is 50 MB. The route requires a bounded `Content-Length`, enforces a 51 MB multipart request ceiling while streaming the body, limits each creator to 10 upload attempts per rolling hour through the atomic quota in migration 0006, checks file signatures, creates a random storage path, calculates SHA-256, stores the object in the private `listing-quarantine` bucket, and records it with `scan_status = quarantined`. The quota function is executable only by the service role; the API calls it only after checking the caller's session and creator/admin role.
 
 **Quarantine is not malware scanning.** ZIP-based content may contain unsafe files, and signature checks do not prove a file is safe. No public download or automatic extraction is enabled. Do not change a file's scan status to clean until a real malware scanner and archive inspection process has been integrated and tested. The service-role key is required only on the server.
 
 ## Remaining launch requirements
 - Integrate malware scanning and safe archive inspection before any file is released.
-- Add rate limits, quotas, and abuse prevention to the upload endpoint.
+- Extend abuse controls with IP-level throttling, monitoring, and configurable quotas; the current per-account limit is 10 attempts per rolling hour.
 - The admin quarantine queue is available at `/admin/uploads`; its API only permits admins to inspect metadata and reject/remove quarantined objects. It deliberately has no approve/mark-clean action.
 - `GET /api/download/[fileId]` issues a 60-second signed link only when the file's scan status is `clean`, its listing is `published`, and its version belongs to that listing. The object remains in the private quarantine bucket; direct public storage access is not enabled.
 - Integrate and test a real malware scanner and safe archive inspection worker before any process is allowed to mark a file `clean`. Until then, the download gate should deny all newly uploaded files.
