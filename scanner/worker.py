@@ -11,8 +11,8 @@ import urllib.request
 import zipfile
 from datetime import datetime, timezone
 
-SUPABASE_URL = os.environ["SUPABASE_URL"].rstrip("/")
-SERVICE_KEY = os.environ["SUPABASE_SERVICE_ROLE_KEY"]
+SUPABASE_URL = os.getenv("SUPABASE_URL", "").rstrip("/")
+SERVICE_KEY = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "")
 CLAMD_HOST = os.getenv("CLAMD_HOST", "clamav")
 CLAMD_PORT = int(os.getenv("CLAMD_PORT", "3310"))
 POLL_SECONDS = int(os.getenv("POLL_SECONDS", "15"))
@@ -28,6 +28,8 @@ NESTED_ARCHIVE_EXTENSIONS = {
 }
 
 def api_request(path, method="GET", payload=None, storage=False):
+    if not SUPABASE_URL or not SERVICE_KEY:
+        raise RuntimeError("SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY must be configured")
     base = SUPABASE_URL + ("/storage/v1/" if storage else "/rest/v1/")
     data = None if payload is None else json.dumps(payload).encode("utf-8")
     headers = {"apikey": SERVICE_KEY, "Authorization": "Bearer " + SERVICE_KEY}
