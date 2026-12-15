@@ -52,9 +52,35 @@ export async function POST(request: Request) {
   if (file.scan_status === "clean") return NextResponse.json({ error: "A clean record cannot be rejected through this action." }, { status: 409 });
 
   if (file.scan_status !== "rejected") {
-    const { error } = await ctx.admin.from("listing_files").update({ scan_status: "rejected" })
-      .eq("id", file.id).eq("scan_status", "quarantined");
-    if (error) return NextResponse.json({ error: "Could not mark this upload as rejected." }, { status: 500 });
+    const { data: rejected, error } = await ctx.admin.from("listing_files")
+      .update({ scan_status: "rejected" })
+      .eq("id", file.id)
+      .eq("scan_status", "quarantined")
+      .select("id")
+      .maybeSingle();
+
+    if (error) {
+      return NextResponse.json({ error: "Could not mark this upload as rejected." }, { status: 500 });
+    }
+
+    // A scanner may finish between the initial read and this conditional
+    // update. Never delete storage unless the record is confirmed rejected.
+    if (!rejected) {
+      const { data: latest, error: latestError } = await ctx.admin.from("listing_files")
+        .select("scan_status")
+        .eq("id", file.id)
+        .maybeSingle();
+      if (latestError) {
+        return NextResponse.json({ error: "Could not verify the upload's current status." }, { status: 500 });
+      }
+      if (!latest || latest.scan_status !== "rejected") {
+        return NextResponse.json({
+          error: latest?.scan_status === "clean"
+            ? "The scanner approved this file before rejection completed."
+            : "The upload status changed. Refresh the quarantine queue and try again.",
+        }, { status: 409 });
+      }
+    }
   }
 
   const { error: removeError } = await ctx.admin.storage.from(BUCKET).remove([file.storage_path]);
