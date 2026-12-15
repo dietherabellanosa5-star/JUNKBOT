@@ -52,7 +52,12 @@ with check (
       and l.status in ('rejected','removed')
       and p.role = 'creator'
   )
-);
+  and status = 'open'
+  and admin_note = ''
+  and char_length(btrim(reason)) between 20 and 3000
+  and (false or true) -- policy remains limited to the creator-owned listing above
+
+  );
 create policy "Creators and admins read appeals"
 on public.creator_appeals for select to authenticated
 using (creator_id = auth.uid() or public.is_admin());
@@ -240,3 +245,8 @@ $$;
 revoke all on function public.submit_copyright_report(uuid,text,text) from public, anon;
 grant execute on function public.submit_copyright_report(uuid,text,text) to authenticated;
 
+
+-- All moderation writes must go through audited SECURITY DEFINER review functions.
+drop policy if exists "Admins update appeals" on public.creator_appeals;
+drop policy if exists "Admins update copyright concerns" on public.copyright_reports;
+drop policy if exists "Admins manage reports" on public.reports;
