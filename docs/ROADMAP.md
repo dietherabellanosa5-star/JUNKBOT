@@ -17,8 +17,10 @@
 - [x] Filter by categories present in the live catalog.
 - [x] Open database-backed listing detail pages.
 - [x] Show useful empty and backend-unavailable states.
-- [ ] Add sorting controls and pagination.
-- [ ] Add real listing cover images and preview media.
+- [x] Add sorting controls (newest and title).
+- [x] Add server-side pagination.
+- [x] Display approved, clean image uploads as listing previews and detail-page media.
+- [ ] Add creator-selected cover-image management.
 - [ ] Add listing moderation and creator publishing end-to-end tests.
 
 ## M2 — Creator Hub
@@ -31,6 +33,7 @@
 - [x] Add creator UI for version file uploads through the private quarantine API.
 - [x] Add guarded creator submission workflow with file scan-attestation checks.
 - [x] Show submission action and status in creator dashboard.
+- [x] Collect supported game versions and installation/import instructions.
 - [ ] Deploy and test Supabase authentication and storage in a dedicated test project.
 
 ## M3 — Moderation and file safety
