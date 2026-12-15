@@ -9,14 +9,14 @@ type Category = { id: string; name: string; slug: string; };
 
 const compatibilityLabel: Record<string, string> = {
   minecraft_bedrock: "Minecraft Bedrock",
-  roblox_studio_asset: "Roblox Studio",
+  roblox_studio_asset: "Roblox platform content",
   junkbot_viewer: "JunkBot Viewer",
   external_resource: "External resource",
   documentation: "Documentation",
 };
 function compatibilityForCategory(slug: string) {
   if (["minecraft-addons","behavior-packs","resource-packs","texture-packs","shaders","worlds-maps","skins","sounds-music","ui-hud","animations"].includes(slug)) return "minecraft_bedrock";
-  if (["roblox-plugins","roblox-models-assets","roblox-scripts-templates","roblox-ui-audio"].includes(slug)) return "roblox_studio_asset";
+  if (["roblox-plugins","roblox-models-assets","roblox-scripts-templates","roblox-ui-audio","roblox-experience-addons","roblox-visual-guides","roblox-game-guides"].includes(slug)) return "roblox_studio_asset";
   return "external_resource";
 }
 
@@ -120,9 +120,9 @@ export default function NewCreatorListingPage() {
           <label>Full description <span>Explain what is included, how it works, and any requirements.</span><textarea required minLength={10} maxLength={12000} rows={7} value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Describe the content and its intended use."/></label>
           <label>Category<select required value={categoryId} onChange={(event) => { const selected = categories.find((category) => category.id === event.target.value); setCategoryId(event.target.value); setCompatibility(compatibilityForCategory(selected?.slug || "")); }}>{categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
           <label>Target platform<input readOnly value={compatibilityLabel[compatibility] || "Choose a category"} /></label>
-          <label>Supported platforms <span>Separate values with commas.</span><input value={platforms} onChange={(event) => setPlatforms(event.target.value)} placeholder="e.g. Bedrock Android, Windows or Roblox Studio"/></label>
-          <label>Supported game versions <span>Include exact versions and any known limitations. Up to 500 characters.</span><input maxLength={500} value={gameVersions} onChange={(event) => setGameVersions(event.target.value)} placeholder="e.g. Bedrock 1.21.x or Roblox Studio"/></label>
-          <label>Installation / import instructions <span>Explain the steps users should follow. Up to 8,000 characters.</span><textarea required minLength={10} maxLength={8000} rows={6} value={installationInstructions} onChange={(event) => setInstallationInstructions(event.target.value)} placeholder="1. Download the file. 2. Open it with the supported app or import it through Roblox Studio..."/></label>
+          <label>Supported platforms / experiences <span>For Roblox, name the exact experience(s) this resource supports. Separate values with commas.</span><input value={platforms} onChange={(event) => setPlatforms(event.target.value)} placeholder="e.g. Bedrock Android, Windows or Roblox experience name"/></label>
+          <label>Supported game versions <span>Include exact versions and any known limitations. Up to 500 characters.</span><input maxLength={500} value={gameVersions} onChange={(event) => setGameVersions(event.target.value)} placeholder="e.g. Bedrock 1.21.x or Roblox experience/version"/></label>
+          <label>Installation / import instructions <span>Explain the steps users should follow. Up to 8,000 characters.</span><textarea required minLength={10} maxLength={8000} rows={6} value={installationInstructions} onChange={(event) => setInstallationInstructions(event.target.value)} placeholder="Explain the supported game or experience, required steps, and any creator-approved import process..."/></label>
           <button className="button primary" type="submit" disabled={saving || !categoryId}><Save size={16}/>{saving ? "Saving draft..." : "Save private draft"}</button>
           {error && <p className="form-status" role="alert">{error}</p>}
           {message && <p className="form-status" role="status">{message} <Link className="text-link" href="/creators/dashboard">Return to dashboard</Link></p>}
