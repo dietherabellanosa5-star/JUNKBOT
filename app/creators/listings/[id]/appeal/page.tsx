@@ -52,11 +52,18 @@ export default function ListingAppealPage() {
     setSaving(true); setError(""); setNotice("");
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) { setError("Your session expired. Sign in again."); setSaving(false); return; }
-    const { data, error: submitError } = await supabase.from("creator_appeals")
-      .insert({ listing_id: listing.id, creator_id: user.id, reason: reason.trim(), status: "open", admin_note: "" })
-      .select("id,reason,status,admin_note,created_at").single();
-    if (submitError) setError(submitError.message || "Could not submit appeal. Check that the listing is eligible and has no active appeal.");
-    else { setAppeal(data as Appeal); setReason(""); setNotice("Appeal submitted. The moderation team can now review it."); }
+    const { data: appealId, error: submitError } = await supabase.rpc("submit_creator_appeal", {
+      p_listing_id: listing.id,
+      p_reason: reason.trim(),
+    });
+    if (submitError || !appealId) {
+      setError(submitError?.message || "Could not submit appeal. Check that the listing is eligible and has no active appeal.");
+    } else {
+      const { data, error: loadError } = await supabase.from("creator_appeals")
+        .select("id,reason,status,admin_note,created_at").eq("id", appealId).single();
+      if (loadError || !data) setError("Appeal was submitted, but its status could not be loaded. Refresh this page.");
+      else { setAppeal(data as Appeal); setReason(""); setNotice("Appeal submitted. The moderation team can now review it."); }
+    }
     setSaving(false);
   }
 
