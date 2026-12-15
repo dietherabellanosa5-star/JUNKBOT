@@ -29,7 +29,7 @@ export default function AdminReportsPage(){
   const args=kind==="appeal"?{p_appeal_id:id,p_status:status,p_notes:notes[id]||""}:{p_report_id:id,p_status:status,p_notes:notes[id]||""};
   const {error:e}=await supabase.rpc(fn,args);
   if(e)setError(e.message||"Could not save moderation decision.");
-  else{setNotice("Moderation decision saved and audited.");if(kind==="report")setReports(v=>v.filter(x=>x.id!==id));if(kind==="copyright")setCopyrights(v=>v.filter(x=>x.id!==id));if(kind==="appeal")setAppeals(v=>v.filter(x=>x.id!==id));}
+  else{setNotice("Moderation decision saved and audited.");if(kind==="report")setReports(v=>status==="reviewing"?v.map(x=>x.id===id?{...x,status}:x):v.filter(x=>x.id!==id));if(kind==="copyright")setCopyrights(v=>status==="reviewing"?v.map(x=>x.id===id?{...x,status}:x):v.filter(x=>x.id!==id));if(kind==="appeal")setAppeals(v=>status==="reviewing"?v.map(x=>x.id===id?{...x,status}:x):v.filter(x=>x.id!==id));}
   setBusy("");
  }
  const note=(id:string)=><label className="review-note">Moderator notes<textarea rows={2} maxLength={2000} value={notes[id]||""} onChange={e=>setNotes(v=>({...v,[id]:e.target.value}))} placeholder="Internal decision notes."/></label>;
