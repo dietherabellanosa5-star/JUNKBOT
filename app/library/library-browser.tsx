@@ -11,6 +11,7 @@ export type PublicListing = {
   compatibility: string;
   category: string;
   creator: string;
+  previewFileId?: string;
 };
 
 type CategoryOption = { slug: string; name: string };
