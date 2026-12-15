@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
+import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 
 export const runtime = "nodejs";
@@ -14,9 +16,24 @@ export async function GET(_request: Request, context: { params: Promise<{ fileId
   }
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !serviceKey) {
+  if (!url || !anonKey || !serviceKey) {
     return NextResponse.json({ error: "Download service is not configured." }, { status: 503 });
+  }
+
+  const cookieStore = await cookies();
+  const session = createServerClient(url, anonKey, {
+    cookies: {
+      getAll: () => cookieStore.getAll(),
+      setAll: values => {
+        try { values.forEach(({ name, value, options }) => cookieStore.set(name, value, options)); } catch {}
+      },
+    },
+  });
+  const { data: { user }, error: authError } = await session.auth.getUser();
+  if (authError || !user) {
+    return NextResponse.json({ error: "Sign in is required to download files and keep download history." }, { status: 401 });
   }
 
   const admin = createClient(url, serviceKey, {
@@ -47,6 +64,16 @@ export async function GET(_request: Request, context: { params: Promise<{ fileId
     .select("id").eq("id", file.version_id).eq("listing_id", file.listing_id).maybeSingle();
   if (versionError || !version) {
     return NextResponse.json({ error: "The file version could not be verified." }, { status: 404 });
+  }
+
+  const { error: historyError } = await admin.from("download_history").insert({
+    user_id: user.id,
+    listing_id: file.listing_id,
+    version_id: file.version_id,
+    file_id: file.id,
+  });
+  if (historyError) {
+    return NextResponse.json({ error: "Could not record this download. Please try again." }, { status: 503 });
   }
 
   const { data, error: signError } = await admin.storage.from(BUCKET)
