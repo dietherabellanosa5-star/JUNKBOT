@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Check, RefreshCw, ShieldAlert, X } from "lucide-react";
-import { getSupabaseBrowserClient } from "../../lib/supabase/client";
+import { getSupabaseBrowserClient } from "../../../lib/supabase/client";
 
 type Application={id:string;user_id:string;display_name:string;portfolio_url:string|null;content_types:string[];message:string;status:string;created_at:string};
 export default function AdminReviewPage(){
