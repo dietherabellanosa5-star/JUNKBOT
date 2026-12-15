@@ -66,7 +66,7 @@ export async function POST(request: Request) {
   }
 
   const declaredLengthHeader = request.headers.get("content-length");
-  if (!declaredLengthHeader || !/^\\d+$/.test(declaredLengthHeader)) {
+  if (!declaredLengthHeader || !/^\d+$/.test(declaredLengthHeader)) {
     return NextResponse.json({ error: "A valid Content-Length header is required for bounded uploads." }, { status: 411 });
   }
   if (Number(declaredLengthHeader) < 1 || Number(declaredLengthHeader) > MAX_REQUEST_BYTES) {
