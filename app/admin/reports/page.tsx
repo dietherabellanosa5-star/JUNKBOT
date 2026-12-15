@@ -26,7 +26,8 @@ export default function AdminReportsPage(){
  async function decide(kind:"report"|"copyright"|"appeal",id:string,status:string){
   const supabase=getSupabaseBrowserClient();if(!supabase)return;setBusy(id);setError("");setNotice("");
   const fn=kind==="report"?"review_listing_report":kind==="copyright"?"review_copyright_report":"review_creator_appeal";
-  const {error:e}=await supabase.rpc(fn,{p_report_id:id,p_appeal_id:id,p_status:status,p_notes:notes[id]||""});
+  const args=kind==="appeal"?{p_appeal_id:id,p_status:status,p_notes:notes[id]||""}:{p_report_id:id,p_status:status,p_notes:notes[id]||""};
+  const {error:e}=await supabase.rpc(fn,args);
   if(e)setError(e.message||"Could not save moderation decision.");
   else{setNotice("Moderation decision saved and audited.");if(kind==="report")setReports(v=>v.filter(x=>x.id!==id));if(kind==="copyright")setCopyrights(v=>v.filter(x=>x.id!==id));if(kind==="appeal")setAppeals(v=>v.filter(x=>x.id!==id));}
   setBusy("");
