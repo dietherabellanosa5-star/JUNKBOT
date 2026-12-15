@@ -6,6 +6,12 @@ alter table public.listing_files
     check (scanner_attempts >= 0),
   add column if not exists scanner_last_error text;
 
+create index if not exists listing_files_scanner_queue_idx
+on public.listing_files (created_at)
+where scan_status = 'quarantined'
+  and malware_scan_status in ('pending', 'error')
+  and scanner_attempts < 5;
+
 create or replace function public.claim_quarantined_files(p_limit integer default 5)
 returns table (
   id uuid,
