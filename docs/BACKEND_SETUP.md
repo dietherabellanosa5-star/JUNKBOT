@@ -4,7 +4,7 @@ JunkBot uses Supabase for PostgreSQL, authentication, and private object storage
 
 ## Create the project
 1. Create a Supabase project.
-2. Run the SQL migrations in order: `0001_initial_schema.sql` through `0014_saved_listing_notifications.sql`.
+2. Run the SQL migrations in order, through the latest migration in `supabase/migrations/`. The current repository includes migrations 0015 and 0016 in addition to the original saved-listing notification migration; apply all migrations in numeric order before testing the corresponding moderation and notification features.
 3. In Project Settings -> API, copy the project URL and publishable/anon key.
 4. Add those values to `.env.local` using `.env.example`.
 5. Add the Supabase service-role key as `SUPABASE_SERVICE_ROLE_KEY` only to the server environment. Never prefix it with `NEXT_PUBLIC_`, commit it, or put it in browser code.
