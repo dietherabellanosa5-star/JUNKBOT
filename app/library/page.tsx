@@ -16,7 +16,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
   const categorySlug = params.category || "all";
   const sort = params.sort === "title" ? "title" : "newest";
   const queryText = (params.q || "").trim().slice(0, 80);
-  const safeQuery = queryText.replace(/[,%()\\\\]/g, " ").replace(/\\s+/g, " ").trim();
+  const safeQuery = queryText.replace(/[,%()\\]/g, " ").replace(/\s+/g, " ").trim();
   let listings: PublicListing[] = [];
   let categories: { slug: string; name: string }[] = [];
   let total = 0;
