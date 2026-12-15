@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Heart } from "lucide-react";
-import { getSupabaseBrowserClient } from "../../lib/supabase/client";
+import { getSupabaseBrowserClient } from "../../../lib/supabase/client";
 
 export default function FavoriteButton({ listingId, initiallySaved = false }: { listingId: string; initiallySaved?: boolean }) {
   const [saved, setSaved] = useState(initiallySaved);
