@@ -39,11 +39,18 @@ as $$
 declare
   archive_required boolean;
 begin
-  if new.scan_status = 'clean' and old.scan_status is distinct from 'clean' then
-    if coalesce(auth.role(), '') <> 'service_role' then
-      raise exception 'Only the trusted server scanner may release quarantined files';
-    end if;
+  if (
+    new.scan_status is distinct from old.scan_status
+    or new.malware_scan_status is distinct from old.malware_scan_status
+    or new.archive_inspection_status is distinct from old.archive_inspection_status
+    or new.scan_engine is distinct from old.scan_engine
+    or new.scan_engine_version is distinct from old.scan_engine_version
+    or new.scan_completed_at is distinct from old.scan_completed_at
+  ) and coalesce(auth.role(), '') <> 'service_role' then
+    raise exception 'Only the trusted server scanner may change scan metadata';
+  end if;
 
+  if new.scan_status = 'clean' and old.scan_status is distinct from 'clean' then
     archive_required := lower(new.original_filename) ~ '[.](zip|mcpack|mcaddon)$';
 
     if new.malware_scan_status <> 'clean'
