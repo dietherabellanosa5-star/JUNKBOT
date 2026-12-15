@@ -10,13 +10,13 @@ const MAX_FILE_BYTES = 50 * 1024 * 1024;
 const MAX_REQUEST_BYTES = MAX_FILE_BYTES + 1024 * 1024;
 const BUCKET = "listing-quarantine";
 const TYPES: Record<string, string> = {
-  zip: "application/zip", mcpack: "application/zip", mcaddon: "application/zip",
+  zip: "application/zip", mcpack: "application/zip", mcaddon: "application/zip", mcworld: "application/zip",
   png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp",
   ogg: "audio/ogg", mp3: "audio/mpeg", wav: "audio/wav", glb: "model/gltf-binary",
 };
 
 function detectType(bytes: Buffer, ext: string): boolean {
-  if (["zip", "mcpack", "mcaddon"].includes(ext)) {
+  if (["zip", "mcpack", "mcaddon", "mcworld"].includes(ext)) {
     return bytes.length >= 4 && bytes[0] === 0x50 && bytes[1] === 0x4b &&
       [0x03, 0x05, 0x07].includes(bytes[2]) && [0x04, 0x06, 0x08].includes(bytes[3]);
   }
