@@ -7,6 +7,7 @@ import { getSupabaseBrowserClient } from "../../../../lib/supabase/client";
 
 type Category = { id: string; name: string; };
 const compatibilityOptions = [
+  { value: "minecraft_bedrock", label: "Minecraft Bedrock" },
   { value: "junkbot_viewer", label: "JunkBot Viewer" },
   { value: "roblox_studio_asset", label: "Roblox Studio asset" },
   { value: "external_resource", label: "External resource" },
@@ -27,7 +28,7 @@ export default function NewCreatorListingPage() {
   const [shortDescription, setShortDescription] = useState("");
   const [description, setDescription] = useState("");
   const [categoryId, setCategoryId] = useState("");
-  const [compatibility, setCompatibility] = useState("junkbot_viewer");
+  const [compatibility, setCompatibility] = useState("minecraft_bedrock");
   const [platforms, setPlatforms] = useState("Android, Windows");
 
   useEffect(() => {
