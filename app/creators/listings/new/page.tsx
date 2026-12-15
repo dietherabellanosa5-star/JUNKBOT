@@ -36,6 +36,8 @@ export default function NewCreatorListingPage() {
   const [categoryId, setCategoryId] = useState("");
   const [compatibility, setCompatibility] = useState("");
   const [platforms, setPlatforms] = useState("");
+  const [gameVersions, setGameVersions] = useState("");
+  const [installationInstructions, setInstallationInstructions] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -89,6 +91,8 @@ export default function NewCreatorListingPage() {
       description: description.trim(),
       compatibility,
       supported_platforms: platforms.split(",").map((item) => item.trim()).filter(Boolean),
+      supported_game_versions: gameVersions.trim(),
+      installation_instructions: installationInstructions.trim(),
       status: "draft",
     });
     setSaving(false);
@@ -117,6 +121,8 @@ export default function NewCreatorListingPage() {
           <label>Category<select required value={categoryId} onChange={(event) => { const selected = categories.find((category) => category.id === event.target.value); setCategoryId(event.target.value); setCompatibility(compatibilityForCategory(selected?.slug || "")); }}>{categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
           <label>Target platform<input readOnly value={compatibilityLabel[compatibility] || "Choose a category"} /></label>
           <label>Supported platforms <span>Separate values with commas.</span><input value={platforms} onChange={(event) => setPlatforms(event.target.value)} placeholder="e.g. Bedrock Android, Windows or Roblox Studio"/></label>
+          <label>Supported game versions <span>Include exact versions and any known limitations. Up to 500 characters.</span><input maxLength={500} value={gameVersions} onChange={(event) => setGameVersions(event.target.value)} placeholder="e.g. Bedrock 1.21.x or Roblox Studio"/></label>
+          <label>Installation / import instructions <span>Explain the steps users should follow. Up to 8,000 characters.</span><textarea required minLength={10} maxLength={8000} rows={6} value={installationInstructions} onChange={(event) => setInstallationInstructions(event.target.value)} placeholder="1. Download the file. 2. Open it with the supported app or import it through Roblox Studio..."/></label>
           <button className="button primary" type="submit" disabled={saving || !categoryId}><Save size={16}/>{saving ? "Saving draft..." : "Save private draft"}</button>
           {error && <p className="form-status" role="alert">{error}</p>}
           {message && <p className="form-status" role="status">{message} <Link className="text-link" href="/creators/dashboard">Return to dashboard</Link></p>}
