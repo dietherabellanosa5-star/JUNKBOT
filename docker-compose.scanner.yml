@@ -1,0 +1,30 @@
+services:
+  clamav:
+    image: clamav/clamav:stable
+    restart: unless-stopped
+    expose:
+      - "3310"
+    environment:
+      CLAMD_CONF_StreamMaxLength: "60M"
+      CLAMD_CONF_MaxFileSize: "60M"
+      CLAMD_CONF_MaxScanSize: "300M"
+    healthcheck:
+      test: ["CMD-SHELL", "clamdscan --ping 5"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 5m
+
+  scanner:
+    build:
+      context: ./scanner
+    restart: unless-stopped
+    depends_on:
+      clamav:
+        condition: service_healthy
+    environment:
+      SUPABASE_URL: ${SUPABASE_URL}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY}
+      CLAMD_HOST: clamav
+      CLAMD_PORT: "3310"
+      POLL_SECONDS: "15"
