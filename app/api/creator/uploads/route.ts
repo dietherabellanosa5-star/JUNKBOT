@@ -89,6 +89,11 @@ export async function POST(request: Request) {
   if (profileError || (profile?.role !== "creator" && profile?.role !== "admin")) {
     return NextResponse.json({ error: "Approved creator access is required." }, { status: 403 });
   }
+  if (profile?.role === "creator") {
+    const { data: suspended, error: suspensionError } = await session.rpc("creator_is_suspended", { p_creator_id: user.id });
+    if (suspensionError) return NextResponse.json({ error: "Account restriction status could not be verified. Uploads are paused for safety." }, { status: 503 });
+    if (suspended === true) return NextResponse.json({ error: "Your creator account is currently suspended from uploading and publishing. Check your creator dashboard for details." }, { status: 403 });
+  }
 
   const admin = createClient(url, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
   const { data: quotaAllowed, error: quotaError } = await admin.rpc("consume_creator_upload_quota", { p_user_id: user.id });
