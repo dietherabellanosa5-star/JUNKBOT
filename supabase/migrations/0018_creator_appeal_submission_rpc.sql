@@ -34,6 +34,9 @@ begin
     raise exception 'Only your own rejected or removed listing can be appealed';
   end if;
 
+  -- Serialize submissions per account so concurrent requests cannot bypass the daily cap.
+  perform pg_advisory_xact_lock(hashtext(auth.uid()::text));
+
   if (
     select count(*)
     from public.creator_appeals
