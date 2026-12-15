@@ -1,0 +1,10 @@
+export type Listing = { slug: string; title: string; category: string; creator: string; description: string; compatibility: string; type: string; };
+export const listings: Listing[] = [
+  { slug:"verdant-atmosphere", title:"Verdant Atmosphere", category:"Shaders & Visuals", creator:"JunkBot Studio", description:"A green-toned lighting and atmosphere preset for the JunkBot Viewer. Explore soft daylight, fog, and environmental mood settings.", compatibility:"JunkBot Viewer", type:"Visual preset" },
+  { slug:"cinematic-sound-kit", title:"Cinematic Sound Kit", category:"Sounds & Music", creator:"Northstar Audio", description:"A sample audio collection for supported JunkBot scenes, including ambient layers and event-trigger metadata.", compatibility:"JunkBot Viewer scenes", type:"Audio pack" },
+  { slug:"low-poly-adventure-set", title:"Low-Poly Adventure Set", category:"3D Assets", creator:"BlockFoundry", description:"A starter collection of stylized low-poly props for compatible creative scenes and creator workflows.", compatibility:"JunkBot Viewer / creator workflow", type:"3D asset pack" },
+  { slug:"weather-effects-pack", title:"Weather Effects Pack", category:"Effects & Weather", creator:"Greenlight Lab", description:"Rain, drifting mist, and cloud effect presets for supported JunkBot Viewer scenes.", compatibility:"JunkBot Viewer", type:"Effects pack" },
+  { slug:"interface-refresh", title:"Interface Refresh", category:"Resource Packs", creator:"PixelGarden", description:"A clean interface concept pack for compatible projects. Check each included file's target platform before use.", compatibility:"External resource — check listing files", type:"Resource pack" },
+  { slug:"motion-library", title:"Motion Library", category:"Animations", creator:"FrameForge", description:"A small collection of animation references and motion assets for creator workflows.", compatibility:"Creator workflow", type:"Animation pack" }
+];
+export const categories = ["All","Mods & Add-ons","Resource Packs","Shaders & Visuals","Sounds & Music","Animations","Effects & Weather","3D Assets","Worlds & Scenes"];
