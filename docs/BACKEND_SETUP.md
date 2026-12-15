@@ -10,7 +10,7 @@ JunkBot uses Supabase for PostgreSQL, authentication, and private object storage
 5. Add the Supabase service-role key as `SUPABASE_SERVICE_ROLE_KEY` only to the server environment. Never prefix it with `NEXT_PUBLIC_`, commit it, or put it in browser code.
 
 ## Game content catalogs
-Migration 0026 adds Roblox Studio categories for plugins, models/assets, scripts/templates, and UI/audio. These are separate from Minecraft Bedrock categories and require the `roblox_studio_asset` compatibility label. Migration 0027 enforces the category/compatibility pairing in the database, so a Roblox Studio listing cannot be tagged as a Bedrock pack or vice versa. Creator forms automatically select the platform from the chosen category. Roblox content is for authorized Roblox Studio use only; no client injection or exploit functionality is supported.
+Migration 0026 adds Roblox Studio categories for plugins, models/assets, scripts/templates, and UI/audio. These are separate from Minecraft Bedrock categories and require the `roblox_studio_asset` compatibility label. Migration 0027 enforces the category/compatibility pairing in the database, so a Roblox Studio listing cannot be tagged as a Bedrock pack or vice versa. Creator forms automatically select the platform from the chosen category. Migration 0028 adds supported game-version and installation/import-instruction fields; creators must provide installation instructions before a new listing can be saved. Roblox content is for authorized Roblox Studio use only; no client injection or exploit functionality is supported.
 
 ## Minecraft Bedrock catalog
 Migration 0025 adds dedicated categories for Minecraft add-ons, behavior packs, resource packs, texture packs, shaders/visuals, worlds/maps, skins, sounds/music, UI/HUD, animations/particles, and tools/guides. It also adds the explicit `minecraft_bedrock` compatibility label. The creator upload route accepts `.mcworld` archives and the scanner applies the same ZIP safety inspection as other Bedrock package formats. Category availability does not mean the catalog is already populated; creators must submit content they own or have permission to distribute.
@@ -66,7 +66,7 @@ In Vercel, open the `junkbot` project, then Settings -> Environment Variables. A
 Do not paste secret values into GitHub, source files, issues, or chat. Add the variables in Vercel's dashboard, then redeploy so the deployment receives them. The homepage can render without Supabase configuration, but authenticated creator, moderation, and upload flows require the backend configuration and applied migrations.
 
 Before enabling public uploads:
-1. Apply every migration in `supabase/migrations/` in numeric order to the intended Supabase project, including 0015 through 0027.
+1. Apply every migration in `supabase/migrations/` in numeric order to the intended Supabase project, including 0015 through 0028.
 2. Create the private `listing-quarantine` storage bucket and verify its access policies using the migrations/setup instructions.
 3. Deploy the ClamAV scanner worker using `scanner/README.md` and `docker-compose.scanner.yml`; configure its server-side Supabase credentials as secrets in the worker host.
 4. Verify scanner claims, clean attestations, archive inspection, RLS, upload rollback, and signed downloads in a separate test project.
