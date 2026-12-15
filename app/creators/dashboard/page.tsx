@@ -5,7 +5,7 @@ import { ArrowLeft, Clock3, ShieldCheck, XCircle, FileText, Plus, Layers, Send }
 import { getSupabaseBrowserClient } from "../../../lib/supabase/client";
 
 type Application = { id:string; display_name:string; status:"pending"|"approved"|"rejected"; reviewer_note:string|null; created_at:string };
-type Listing = { id:string; title:string; slug:string; status:string; updated_at:string };
+type Listing = { id:string; title:string; slug:string; status:string; updated_at:string; rejection_reason:string|null };
 
 export default function CreatorDashboardPage(){
   const [loading,setLoading]=useState(true);
@@ -24,7 +24,7 @@ export default function CreatorDashboardPage(){
     const [profileResult,applicationResult,listingResult]=await Promise.all([
       supabase.from("profiles").select("role").eq("id",user.id).maybeSingle(),
       supabase.from("creator_applications").select("id,display_name,status,reviewer_note,created_at").eq("user_id",user.id).order("created_at",{ascending:false}),
-      supabase.from("listings").select("id,title,slug,status,updated_at").eq("creator_id",user.id).order("updated_at",{ascending:false})
+      supabase.from("listings").select("id,title,slug,status,updated_at,rejection_reason").eq("creator_id",user.id).order("updated_at",{ascending:false})
     ]);
     if(profileResult.error||applicationResult.error||listingResult.error)setError("Could not load all dashboard information. Confirm the database migrations and access policies are installed.");
     else{setRole(profileResult.data?.role||"user");setApplications((applicationResult.data||[]) as Application[]);setListings((listingResult.data||[]) as Listing[]);setError("");}
@@ -54,7 +54,7 @@ export default function CreatorDashboardPage(){
             {applications.length===0?<p className="dashboard-muted">You have not submitted an application yet.</p>:<div className="dashboard-list">{applications.map(app=><article className="dashboard-item" key={app.id}><div><strong>{app.display_name}</strong><small>Submitted {new Date(app.created_at).toLocaleDateString()}</small>{app.reviewer_note&&<p>Reviewer note: {app.reviewer_note}</p>}</div><span className={"status-pill "+app.status}>{app.status==="approved"?<ShieldCheck size={13}/>:app.status==="rejected"?<XCircle size={13}/>:<Clock3 size={13}/>} {app.status}</span></article>)}</div>}
           </section>
           <section className="dashboard-panel"><div className="dashboard-panel-head"><h2>Your listings</h2><div className="dashboard-panel-actions"><span className="dashboard-count">{listings.length}</span>{(role==="creator"||role==="admin")&&<Link className="text-link" href="/creators/listings/new"><Plus size={14}/> New listing</Link>}</div></div>
-            {role!=="creator"&&role!=="admin"?<p className="dashboard-muted">Publishing tools unlock after your creator application is approved.</p>:listings.length===0?<p className="dashboard-muted">No listings yet. Create your first private draft to get started.</p>:<div className="dashboard-list">{listings.map(item=><article className="dashboard-item" key={item.id}><div><strong>{item.title}</strong><small>Updated {new Date(item.updated_at).toLocaleDateString()}</small>{["draft","rejected"].includes(item.status)&&<div className="dashboard-panel-actions"><Link className="text-link" href={"/creators/listings/"+item.id+"/edit"}>Edit listing</Link><Link className="text-link" href={"/creators/listings/"+item.id+"/versions"}><Layers size={14}/> Versions & files</Link><button className="text-link dashboard-submit" disabled={submitting===item.id} onClick={()=>void submitListing(item.id)}><Send size={14}/>{submitting===item.id?"Submitting...":"Submit for review"}</button></div>}</div><span className={"status-pill "+(item.status==="published"?"approved":item.status==="rejected"?"rejected":"pending")}><FileText size={13}/>{item.status.replace("_"," ")}</span></article>)}</div>}
+            {role!=="creator"&&role!=="admin"?<p className="dashboard-muted">Publishing tools unlock after your creator application is approved.</p>:listings.length===0?<p className="dashboard-muted">No listings yet. Create your first private draft to get started.</p>:<div className="dashboard-list">{listings.map(item=><article className="dashboard-item" key={item.id}><div><strong>{item.title}</strong><small>Updated {new Date(item.updated_at).toLocaleDateString()}</small>{item.status==="rejected"&&item.rejection_reason&&<p className="listing-rejection-note">Moderator feedback: {item.rejection_reason}</p>}{["draft","rejected"].includes(item.status)&&<div className="dashboard-panel-actions"><Link className="text-link" href={"/creators/listings/"+item.id+"/edit"}>Edit listing</Link><Link className="text-link" href={"/creators/listings/"+item.id+"/versions"}><Layers size={14}/> Versions & files</Link><button className="text-link dashboard-submit" disabled={submitting===item.id} onClick={()=>void submitListing(item.id)}><Send size={14}/>{submitting===item.id?"Submitting...":"Submit for review"}</button></div>}</div><span className={"status-pill "+(item.status==="published"?"approved":item.status==="rejected"?"rejected":"pending")}><FileText size={13}/>{item.status.replace("_"," ")}</span></article>)}</div>}
           </section>
         </div>
       </>}
