@@ -170,6 +170,18 @@ export async function POST(request: Request) {
     .select("id").eq("id", versionId).eq("listing_id", listingId).maybeSingle();
   if (versionError || !version) return NextResponse.json({ error: "Version does not belong to this listing." }, { status: 400 });
 
+  const isPreviewImage = ["png", "jpg", "jpeg", "webp"].includes(ext);
+  let previewOrder = 0;
+  if (isPreviewImage) {
+    const { count, error: previewCountError } = await admin.from("listing_files")
+      .select("id", { count: "exact", head: true })
+      .eq("listing_id", listingId).in("mime_type", ["image/png", "image/jpeg", "image/webp"])
+      .eq("preview_hidden", false);
+    if (previewCountError) return NextResponse.json({ error: "Preview limit could not be verified. Apply the latest database migration." }, { status: 503 });
+    if ((count || 0) >= 8) return NextResponse.json({ error: "This listing already has eight visible preview images. Hide one before uploading another." }, { status: 409 });
+    previewOrder = (count || 0) + 1;
+  }
+
   const storagePath = `${user.id}/${listingId}/${randomUUID()}-${originalName}`;
   const sha256 = createHash("sha256").update(bytes).digest("hex");
   const { error: uploadError } = await admin.storage.from(BUCKET).upload(storagePath, bytes, {
@@ -180,7 +192,7 @@ export async function POST(request: Request) {
   const { data: record, error: recordError } = await admin.from("listing_files").insert({
     listing_id: listingId, version_id: versionId, storage_path: storagePath,
     original_filename: originalName, mime_type: mimeType, size_bytes: bytes.length,
-    sha256, scan_status: "quarantined",
+    sha256, scan_status: "quarantined", preview_order: previewOrder, preview_hidden: false,
   }).select("id,scan_status,size_bytes").single();
 
   if (recordError) {
