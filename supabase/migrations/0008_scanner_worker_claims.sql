@@ -65,18 +65,23 @@ as $$
 declare
   archive_required boolean;
 begin
-  if (
-    new.scan_status is distinct from old.scan_status
-    or new.malware_scan_status is distinct from old.malware_scan_status
-    or new.archive_inspection_status is distinct from old.archive_inspection_status
-    or new.scan_engine is distinct from old.scan_engine
-    or new.scan_engine_version is distinct from old.scan_engine_version
-    or new.scan_completed_at is distinct from old.scan_completed_at
-    or new.scanner_claimed_at is distinct from old.scanner_claimed_at
-    or new.scanner_attempts is distinct from old.scanner_attempts
-    or new.scanner_last_error is distinct from old.scanner_last_error
-  ) and coalesce(auth.role(), '') <> 'service_role' then
-    raise exception 'Only the trusted scanner service may change scan metadata';
+  if coalesce(auth.role(), '') <> 'service_role' then
+    -- Moderators may reject a quarantined object, but cannot edit any scan
+    -- attestation, worker lease, retry counter, or scanner diagnostic.
+    if not (
+      old.scan_status = 'quarantined'
+      and new.scan_status = 'rejected'
+      and new.malware_scan_status is not distinct from old.malware_scan_status
+      and new.archive_inspection_status is not distinct from old.archive_inspection_status
+      and new.scan_engine is not distinct from old.scan_engine
+      and new.scan_engine_version is not distinct from old.scan_engine_version
+      and new.scan_completed_at is not distinct from old.scan_completed_at
+      and new.scanner_claimed_at is not distinct from old.scanner_claimed_at
+      and new.scanner_attempts is not distinct from old.scanner_attempts
+      and new.scanner_last_error is not distinct from old.scanner_last_error
+    ) then
+      raise exception 'Only the trusted scanner service may change scan metadata';
+    end if;
   end if;
 
   if new.scan_status = 'clean' and old.scan_status is distinct from 'clean' then
