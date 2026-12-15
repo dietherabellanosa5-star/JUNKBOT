@@ -66,16 +66,6 @@ export async function GET(_request: Request, context: { params: Promise<{ fileId
     return NextResponse.json({ error: "The file version could not be verified." }, { status: 404 });
   }
 
-  const { error: historyError } = await admin.from("download_history").insert({
-    user_id: user.id,
-    listing_id: file.listing_id,
-    version_id: file.version_id,
-    file_id: file.id,
-  });
-  if (historyError) {
-    return NextResponse.json({ error: "Could not record this download. Please try again." }, { status: 503 });
-  }
-
   const { data, error: signError } = await admin.storage.from(BUCKET)
     .createSignedUrl(file.storage_path, 60, { download: file.original_filename });
   if (signError || !data?.signedUrl) {
@@ -87,6 +77,15 @@ export async function GET(_request: Request, context: { params: Promise<{ fileId
     const project = new URL(url);
     if (signed.origin !== project.origin || signed.protocol !== project.protocol) {
       return NextResponse.json({ error: "Storage returned an unexpected download destination." }, { status: 502 });
+    }
+    const { error: historyError } = await admin.from("download_history").insert({
+      user_id: user.id,
+      listing_id: file.listing_id,
+      version_id: file.version_id,
+      file_id: file.id,
+    });
+    if (historyError) {
+      return NextResponse.json({ error: "Could not record this download. Please try again." }, { status: 503 });
     }
     return NextResponse.redirect(signed, {
       status: 302,
