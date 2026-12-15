@@ -64,7 +64,7 @@ export default function CreatorDashboardPage(){
     <section className="section creator-dashboard">
       <div className="section-kicker">CREATOR CENTER</div>
       <h1 className="library-title">Your dashboard</h1>
-      <p className="library-subtitle">Track your creator application and manage your listings.</p>
+      <p className="library-subtitle">Track your creator application and manage your listings.</p><div className="dashboard-panel-actions"><Link className="text-link" href="/creators/profile/edit">Edit public creator profile</Link></div>
       {loading?<div className="empty-results">Loading your dashboard...</div>:error&&listings.length===0&&applications.length===0?<div className="notice-panel">{error}</div>:<>
         <div className="dashboard-role"><ShieldCheck size={18}/><span>Account role: <strong>{role}</strong></span></div>
         {moderationEvents.length>0&&<section className="dashboard-panel"><div className="dashboard-panel-head"><h2>Account notices</h2><span className="dashboard-count">{moderationEvents.length}</span></div>{moderationEvents.map(event=><article className="dashboard-item" key={event.id}><div><strong>{event.event_type==="warning"?"Creator warning":event.event_type==="suspension"?"Creator suspension":"Suspension lifted"}</strong><small>{new Date(event.created_at).toLocaleString()}{event.expires_at?" · Expires "+new Date(event.expires_at).toLocaleString():""}</small><p>{event.reason}</p></div><span className={"status-pill "+(event.event_type==="suspension"?"rejected":event.event_type==="warning"?"pending":"approved")}>{event.event_type.replace(/_/g," ")}</span></article>)}</section>}
