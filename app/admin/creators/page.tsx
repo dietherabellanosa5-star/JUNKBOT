@@ -27,7 +27,7 @@ export default function AdminCreatorsPage(){
   if(!supabase||!selected)return;
   if(reason.trim().length<5){setError("Enter a reason with at least 5 characters.");return;}
   setBusy(true);setError("");setNotice("");
-  const expires=kind==="suspension"?new Date(Date.now()+Number(expiry)*86400000).toISOString():null;
+  const expires=kind==="suspension"&&expiry!=="0"?new Date(Date.now()+Number(expiry)*86400000).toISOString():null;
   const {error:e}=await supabase.rpc("admin_record_creator_moderation",{p_creator_id:selected,p_event_type:kind,p_reason:reason.trim(),p_expires_at:expires});
   if(e)setError(e.message||"Could not save creator moderation action.");
   else{setNotice(kind==="warning"?"Warning recorded.":kind==="suspension"?"Creator suspension applied.":"Suspension lifted.");setReason("");await load();}
