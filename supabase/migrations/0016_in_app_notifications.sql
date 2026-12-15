@@ -1,18 +1,16 @@
 -- In-app notifications for moderation outcomes and creator account actions.
-create table public.notifications (
- id uuid primary key default gen_random_uuid(),
- user_id uuid not null references public.profiles(id) on delete cascade,
- notification_type text not null check(notification_type in ('report_update','copyright_update','appeal_update','creator_moderation')),
- title text not null check(char_length(title) between 1 and 160),
- message text not null check(char_length(message) between 1 and 1000),
- href text not null default '/notifications',
- read_at timestamptz,
- created_at timestamptz not null default timezone('utc',now())
-);
-create index notifications_user_created_idx on public.notifications(user_id,created_at desc);
-alter table public.notifications enable row level security;
-create policy "Users read their own notifications" on public.notifications
- for select to authenticated using(user_id=auth.uid());
+-- Extend the existing saved-listing notification inbox; do not recreate it.
+alter table public.notifications
+ add column if not exists notification_type text not null default 'saved_listing',
+ add column if not exists href text not null default '/notifications';
+alter table public.notifications alter column listing_id drop not null;
+alter table public.notifications alter column version_id drop not null;
+alter table public.notifications drop constraint if exists notification_title_length;
+alter table public.notifications add constraint notification_title_length check(char_length(title) between 1 and 160);
+alter table public.notifications drop constraint if exists notification_message_length;
+alter table public.notifications add constraint notification_message_length check(char_length(message)<=1000);
+alter table public.notifications add constraint notifications_type_check
+ check(notification_type in ('saved_listing','report_update','copyright_update','appeal_update','creator_moderation'));
 
 create or replace function public.mark_notification_read(p_notification_id uuid)
 returns void language plpgsql security definer set search_path=public as $$
