@@ -92,7 +92,7 @@ begin
   select count(*) into file_count
   from public.listing_files f
   join public.listing_versions v on v.id = f.version_id and v.listing_id = f.listing_id
-  where f.listing_id = p_listing_id;
+  where f.listing_id = p_listing_id and f.scan_status <> 'rejected';
   if file_count < 1 then
     raise exception 'Upload at least one version file before submitting';
   end if;
@@ -101,6 +101,7 @@ begin
   from public.listing_files f
   join public.listing_versions v on v.id = f.version_id and v.listing_id = f.listing_id
   where f.listing_id = p_listing_id
+    and f.scan_status <> 'rejected'
     and not (
       f.scan_status = 'clean'
       and f.malware_scan_status = 'clean'
@@ -162,7 +163,7 @@ begin
     if not exists (select 1 from public.listing_versions v where v.listing_id = p_listing_id) then
       raise exception 'A listing needs at least one version';
     end if;
-    if not exists (select 1 from public.listing_files f where f.listing_id = p_listing_id) then
+    if not exists (select 1 from public.listing_files f where f.listing_id = p_listing_id and f.scan_status <> 'rejected') then
       raise exception 'A listing needs at least one file';
     end if;
 
@@ -170,6 +171,7 @@ begin
     from public.listing_files f
     join public.listing_versions v on v.id = f.version_id and v.listing_id = f.listing_id
     where f.listing_id = p_listing_id
+      and f.scan_status <> 'rejected'
       and not (
         f.scan_status = 'clean'
         and f.malware_scan_status = 'clean'
