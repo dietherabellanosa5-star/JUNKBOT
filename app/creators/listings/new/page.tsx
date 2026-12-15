@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, Save } from "lucide-react";
 import { getSupabaseBrowserClient } from "../../../../lib/supabase/client";
 
-type Category = { id: string; name: string; };
+type Category = { id: string; name: string; slug: string; };
 const compatibilityOptions = [
   { value: "minecraft_bedrock", label: "Minecraft Bedrock" },
   { value: "junkbot_viewer", label: "JunkBot Viewer" },
@@ -49,13 +49,13 @@ export default function NewCreatorListingPage() {
         if (active) { setError("Creator publishing tools are available only to approved creators."); setLoading(false); }
         return;
       }
-      const { data, error: categoryError } = await supabase.from("categories").select("id,name").eq("is_active", true).order("sort_order");
+      const { data, error: categoryError } = await supabase.from("categories").select("id,name,slug").eq("is_active", true).order("sort_order");
       if (!active) return;
       if (categoryError) setError("Could not load categories. Check that the database migrations are installed.");
       else {
         const rows = (data || []) as Category[];
         setCategories(rows);
-        if (rows[0]) setCategoryId(rows[0].id);
+        if (rows[0]) { setCategoryId(rows[0].id); setCompatibility(compatibilityForCategory(rows[0].slug)); }
       }
       setLoading(false);
     }
