@@ -5,7 +5,7 @@ This is a separate private worker, not part of the public Next.js app.
 ## Requirements
 
 - Docker Engine with Docker Compose.
-- A Supabase project with migrations 0001 through 0008 applied in order.
+- A Supabase project with migrations 0001 through 0009 applied in order.
 - A server-only Supabase service-role key.
 - Outbound network access from ClamAV so it can download signature updates.
 - Enough RAM and disk for ClamAV signature databases and scanning.
@@ -30,7 +30,7 @@ The service-role key is available only inside the private worker container. Neve
 
 ## Processing behavior
 
-1. The worker claims up to five quarantined uploads through the service-role-only `claim_quarantined_files` RPC. Claims use row locks and expire after 15 minutes.
+1. The worker claims up to five quarantined uploads through the service-role-only `claim_quarantined_files` RPC. Claims use row locks, expire after 15 minutes, and carry unique fencing tokens. A worker whose lease expires cannot overwrite a newer worker's scan result.
 2. It downloads each object from the private `listing-quarantine` bucket and verifies both the byte count and SHA-256 digest against upload metadata.
 3. ClamAV scans the verified bytes through its private INSTREAM socket.
 4. ZIP, MCPACK, and MCADDON files receive a no-extraction archive preflight. It rejects traversal paths, absolute paths, duplicate names, symbolic links, encrypted entries, nested archives, special filesystem entries, too many entries, oversized expansion, and extreme compression ratios.
