@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Clock3, ShieldCheck, XCircle, FileText, Plus } from "lucide-react";
+import { ArrowLeft, Clock3, ShieldCheck, XCircle, FileText, Plus, Layers } from "lucide-react";
 import { getSupabaseBrowserClient } from "../../../lib/supabase/client";
 
 type Application = { id:string; display_name:string; status:"pending"|"approved"|"rejected"; reviewer_note:string|null; created_at:string };
@@ -48,7 +48,7 @@ export default function CreatorDashboardPage(){
             {applications.length===0?<p className="dashboard-muted">You have not submitted an application yet.</p>:<div className="dashboard-list">{applications.map(app=><article className="dashboard-item" key={app.id}><div><strong>{app.display_name}</strong><small>Submitted {new Date(app.created_at).toLocaleDateString()}</small>{app.reviewer_note&&<p>Reviewer note: {app.reviewer_note}</p>}</div><span className={"status-pill "+app.status}>{app.status==="approved"?<ShieldCheck size={13}/>:app.status==="rejected"?<XCircle size={13}/>:<Clock3 size={13}/>} {app.status}</span></article>)}</div>}
           </section>
           <section className="dashboard-panel"><div className="dashboard-panel-head"><h2>Your listings</h2><div className="dashboard-panel-actions"><span className="dashboard-count">{listings.length}</span>{(role==="creator"||role==="admin")&&<Link className="text-link" href="/creators/listings/new"><Plus size={14}/> New listing</Link>}</div></div>
-            {role!=="creator"&&role!=="admin"?<p className="dashboard-muted">Publishing tools unlock after your creator application is approved.</p>:listings.length===0?<p className="dashboard-muted">No listings yet. Create your first private draft to get started.</p>:<div className="dashboard-list">{listings.map(item=><article className="dashboard-item" key={item.id}><div><strong>{item.title}</strong><small>Updated {new Date(item.updated_at).toLocaleDateString()}</small>{["draft","rejected"].includes(item.status)&&<Link className="text-link" href={"/creators/listings/"+item.id+"/edit"}>Edit listing</Link> }</div><span className="status-pill pending"><FileText size={13}/>{item.status.replace("_"," ")}</span></article>)}</div>}
+            {role!=="creator"&&role!=="admin"?<p className="dashboard-muted">Publishing tools unlock after your creator application is approved.</p>:listings.length===0?<p className="dashboard-muted">No listings yet. Create your first private draft to get started.</p>:<div className="dashboard-list">{listings.map(item=><article className="dashboard-item" key={item.id}><div><strong>{item.title}</strong><small>Updated {new Date(item.updated_at).toLocaleDateString()}</small>{["draft","rejected"].includes(item.status)&&<div className="dashboard-panel-actions"><Link className="text-link" href={"/creators/listings/"+item.id+"/edit"}>Edit listing</Link><Link className="text-link" href={"/creators/listings/"+item.id+"/versions"}><Layers size={14}/> Versions & files</Link></div> }</div><span className="status-pill pending"><FileText size={13}/>{item.status.replace("_"," ")}</span></article>)}</div>}
           </section>
         </div>
       </>}
