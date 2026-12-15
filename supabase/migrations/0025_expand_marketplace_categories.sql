@@ -1,3 +1,6 @@
+-- Add an explicit compatibility label for Minecraft Bedrock content.
+alter type public.compatibility_kind add value if not exists 'minecraft_bedrock';
+
 -- Expand the public catalog taxonomy for the Minecraft Bedrock-style marketplace.
 insert into public.categories (slug, name, description, sort_order, is_active) values
   ('minecraft-addons', 'Minecraft Add-ons', 'Combined Bedrock add-on packages with clearly documented game-version support.', 1, true),
