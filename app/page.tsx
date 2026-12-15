@@ -62,7 +62,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="creator-banner" id="creators"><div className="creator-symbol"><UploadCloud size={31}/></div><div className="creator-copy"><div className="section-kicker">MADE BY THE COMMUNITY</div><h2>Have something worth sharing?</h2><p>JunkBot is being built with a creator publishing hub for uploading, managing, and sharing original content.</p></div><a className="button primary" href="mailto:creators@junkbot.example?subject=JunkBot%20Creator%20Program">Join the creator waitlist <ArrowRight size={17}/></a></section>
+      <section className="creator-banner" id="creators"><div className="creator-symbol"><UploadCloud size={31}/></div><div className="creator-copy"><div className="section-kicker">MADE BY THE COMMUNITY</div><h2>Have something worth sharing?</h2><p>JunkBot is being built with a creator publishing hub for uploading, managing, and sharing original content.</p></div><a className="button primary" href="/creators/apply">Apply to become a creator <ArrowRight size={17}/></a></section>
 
       <footer className="footer"><a className="brand" href="#"><span className="brand-mark"><Gamepad2 size={20}/></span><span>Junk<span className="brand-accent">Bot</span></span></a><span>Independent community gaming content platform.</span><span className="footer-right">Early development · Not affiliated with Roblox Corporation</span></footer>
     </main>
