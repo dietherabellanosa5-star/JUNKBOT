@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ShieldCheck, Heart, Star } from "lucide-react";
 import { getSupabaseServerClient } from "../../../lib/supabase/server";
@@ -25,6 +26,14 @@ export default async function ContentPage({ params }: { params: Promise<{slug:st
   if (error || !item) notFound();
   const record = item as any;
   const category = record.categories?.name || "Community content";
+  const { data: previewFiles } = await supabase.from("listing_files")
+    .select("id,mime_type,created_at")
+    .eq("listing_id", item.id)
+    .eq("scan_status", "clean")
+    .in("mime_type", ["image/png", "image/jpeg", "image/webp"])
+    .order("created_at", { ascending: true })
+    .limit(6);
+  const previews = previewFiles || [];
   const creator = record.profiles?.display_name || "Community creator";
   const compatibility = String(item.compatibility).replaceAll("_", " ");
   const { data: { user } } = await supabase.auth.getUser();
@@ -51,7 +60,7 @@ export default async function ContentPage({ params }: { params: Promise<{slug:st
     : null;
 
   return <main className="library-page"><header className="topbar"><Link className="brand" href="/"><span className="brand-mark">J</span><span>Junk<span className="brand-accent">Bot</span></span></Link><div className="detail-nav"><Link className="creator-link" href="/library"><ArrowLeft size={16}/> Browse library</Link><Link className="creator-link" href="/favorites"><Heart size={16}/> Saved</Link></div></header>
-    <section className="section detail-section"><div className="section-kicker">{category}</div><div className="detail-art">Community listing</div><h1 className="library-title">{item.title}</h1><p className="detail-byline">Created by {creator}</p><div className="detail-compat"><ShieldCheck size={17}/><strong>Compatibility:</strong> {compatibility}</div><FavoriteButton listingId={item.id} initiallySaved={initiallySaved}/><h2>About this content</h2><p className="detail-description">{item.description || item.short_description}</p><div className="notice-panel"><strong>Download availability</strong><p>Downloads are only enabled after file scanning, archive inspection, and publication checks are complete.</p></div>
+    <section className="section detail-section"><div className="section-kicker">{category}</div>{previews.length ? <div className="detail-preview-grid">{previews.map((file) => <a className="detail-preview" href={"/api/preview/"+file.id} target="_blank" rel="noreferrer" key={file.id}><Image src={"/api/preview/"+file.id} alt={item.title+" preview"} width={900} height={600} unoptimized/></a>)}</div> : <div className="detail-art">Preview images appear after approval</div>}<h1 className="library-title">{item.title}</h1><p className="detail-byline">Created by {creator}</p><div className="detail-compat"><ShieldCheck size={17}/><strong>Compatibility:</strong> {compatibility}</div><FavoriteButton listingId={item.id} initiallySaved={initiallySaved}/><h2>About this content</h2><p className="detail-description">{item.description || item.short_description}</p><div className="notice-panel"><strong>Download availability</strong><p>Downloads are only enabled after file scanning, archive inspection, and publication checks are complete.</p></div>
       <section className="reviews-section" aria-labelledby="reviews-heading">
         <div className="reviews-heading"><div><h2 id="reviews-heading">Community reviews</h2><p>{averageRating ? `${averageRating} out of 5 · ${reviewRows.length} recent review${reviewRows.length === 1 ? "" : "s"}` : "No reviews yet"}</p></div><Star size={20}/></div>
         <ReviewForm listingId={item.id} existingReview={existingReview}/>
