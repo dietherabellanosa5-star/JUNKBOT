@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Clock3, ShieldCheck, XCircle, FileText, Plus, Layers, Send } from "lucide-react";
 import { getSupabaseBrowserClient } from "../../../lib/supabase/client";
@@ -16,7 +16,7 @@ export default function CreatorDashboardPage(){
   const [listings,setListings]=useState<Listing[]>([]);
   const [submitting,setSubmitting]=useState("");
 
-  async function load(){
+  const load=useCallback(async()=>{
     const supabase=getSupabaseBrowserClient();
     if(!supabase){setError("Supabase is not configured yet.");setLoading(false);return;}
     const {data:{user},error:authError}=await supabase.auth.getUser();
@@ -29,8 +29,8 @@ export default function CreatorDashboardPage(){
     if(profileResult.error||applicationResult.error||listingResult.error)setError("Could not load all dashboard information. Confirm the database migrations and access policies are installed.");
     else{setRole(profileResult.data?.role||"user");setApplications((applicationResult.data||[]) as Application[]);setListings((listingResult.data||[]) as Listing[]);setError("");}
     setLoading(false);
-  }
-  useEffect(()=>{void load();},[]);
+  },[]);
+  useEffect(()=>{void load();},[load]);
 
   async function submitListing(id:string){
     const supabase=getSupabaseBrowserClient();if(!supabase)return;
