@@ -78,14 +78,17 @@ export async function GET(_request: Request, context: { params: Promise<{ fileId
     if (signed.origin !== project.origin || signed.protocol !== project.protocol) {
       return NextResponse.json({ error: "Storage returned an unexpected download destination." }, { status: 502 });
     }
-    const { error: historyError } = await admin.from("download_history").insert({
-      user_id: user.id,
-      listing_id: file.listing_id,
-      version_id: file.version_id,
-      file_id: file.id,
+    const { data: recorded, error: historyError } = await admin.rpc("record_listing_download", {
+      p_user_id: user.id,
+      p_listing_id: file.listing_id,
+      p_version_id: file.version_id,
+      p_file_id: file.id,
     });
     if (historyError) {
       return NextResponse.json({ error: "Could not record this download. Please try again." }, { status: 503 });
+    }
+    if (recorded !== true) {
+      return NextResponse.json({ error: "Download limit reached. Please wait a few minutes before downloading again." }, { status: 429 });
     }
     return NextResponse.redirect(signed, {
       status: 302,
