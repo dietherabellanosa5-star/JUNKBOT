@@ -49,7 +49,7 @@ def api_request(path, method="GET", payload=None, storage=False):
         return response.read()
 
 def claim_batch():
-    raw = api_request("rpc/claim_quarantined_files", "POST", {"p_limit": 5})
+    raw = api_request("rpc/claim_quarantined_files", "POST", {"p_limit": 1})
     return json.loads(raw.decode("utf-8"))
 
 def download_object(storage_path):
