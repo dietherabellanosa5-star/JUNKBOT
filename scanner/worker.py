@@ -94,7 +94,7 @@ def inspect_archive(data):
                 if "\x00" in raw_name or raw_name.startswith("/") or re.match(r"^[a-zA-Z]:", raw_name):
                     return False, "Archive contains an absolute or invalid path"
                 normalized = posixpath.normpath(raw_name)
-                if normalized in ("", ".") or normalized == ".." or normalized.startswith("../"):
+                if normalized in ("", ".") or normalized == ".." or normalized.startswith("../") or ".." in raw_name.split("/"):
                     return False, "Archive contains a path traversal entry"
                 key = normalized.casefold()
                 if key in seen:
@@ -114,6 +114,20 @@ def inspect_archive(data):
                     return False, "Archive has an invalid compression size"
                 if info.compress_size and info.file_size / info.compress_size > MAX_RATIO:
                     return False, "Archive exceeds the compression ratio limit"
+                if not info.is_dir():
+                    actual_size = 0
+                    with archive.open(info, "r") as entry_stream:
+                        while True:
+                            chunk = entry_stream.read(1024 * 1024)
+                            if not chunk:
+                                break
+                            actual_size += len(chunk)
+                            if actual_size > MAX_ENTRY_UNCOMPRESSED:
+                                return False, "Archive entry expands beyond the safety limit"
+                            if actual_size > info.file_size:
+                                return False, "Archive entry size metadata is inconsistent"
+                    if actual_size != info.file_size:
+                        return False, "Archive entry size metadata is inconsistent"
                 suffix = posixpath.splitext(normalized)[1].lower()
                 if suffix in NESTED_ARCHIVE_EXTENSIONS:
                     return False, "Nested archive files are not accepted"
