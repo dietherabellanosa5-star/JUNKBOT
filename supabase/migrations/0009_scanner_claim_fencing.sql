@@ -67,7 +67,20 @@ as $$
 declare
   archive_required boolean;
 begin
-  if coalesce(auth.role(), '') <> 'service_role' then
+  if coalesce(auth.role(), '') <> 'service_role'
+    and (
+      new.scan_status is distinct from old.scan_status
+      or new.malware_scan_status is distinct from old.malware_scan_status
+      or new.archive_inspection_status is distinct from old.archive_inspection_status
+      or new.scan_engine is distinct from old.scan_engine
+      or new.scan_engine_version is distinct from old.scan_engine_version
+      or new.scan_completed_at is distinct from old.scan_completed_at
+      or new.scanner_claimed_at is distinct from old.scanner_claimed_at
+      or new.scanner_claim_token is distinct from old.scanner_claim_token
+      or new.scanner_attempts is distinct from old.scanner_attempts
+      or new.scanner_last_error is distinct from old.scanner_last_error
+    )
+  then
     if not (
       old.scan_status = 'quarantined'
       and new.scan_status = 'rejected'
@@ -101,3 +114,12 @@ begin
   return new;
 end;
 $$;
+
+
+-- Run the guard for every row update, not only updates naming scan columns.
+-- This protects scanner lease fields as well as scan attestations while still
+-- allowing unrelated permitted updates and moderator rejection.
+drop trigger if exists listing_files_release_guard on public.listing_files;
+create trigger listing_files_release_guard
+before update on public.listing_files
+for each row execute function public.guard_file_release();
