@@ -105,7 +105,7 @@ export default function ListingVersionsPage(){
           <div className="dashboard-panel-head"><h2>Upload a version file</h2></div>
           <form className="creator-form" onSubmit={uploadFile}>
             <label>Version<select required value={selectedVersion} onChange={e=>setSelectedVersion(e.target.value)}><option value="">Select a version</option>{versions.map(v=><option key={v.id} value={v.id}>{v.version}</option>)}</select></label>
-            <label>File <span>ZIP, MCPACK, MCADDON, MCWORLD, PNG, JPG, WEBP, OGG, MP3, WAV, GLB · maximum 50 MB</span><input id="listing-version-file" type="file" required onChange={e=>setFile(e.target.files?.[0]||null)}/></label>
+            <label>File <span>ZIP, MCPACK, MCADDON, MCWORLD, RBXM, RBXMX, RBXL, RBXLX, LUA, LUAU, PNG, JPG, WEBP, OGG, MP3, WAV, GLB · maximum 50 MB</span><input id="listing-version-file" type="file" required onChange={e=>setFile(e.target.files?.[0]||null)}/></label>
             {file&&<p className="dashboard-muted">Selected: {file.name} · {(file.size/1024/1024).toFixed(2)} MB</p>}
             <button className="button primary" disabled={uploading||!file||!selectedVersion}><Upload size={16}/>{uploading?"Uploading...":"Upload to quarantine"}</button>
           </form>
