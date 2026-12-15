@@ -6,13 +6,19 @@ import { ArrowLeft, Save } from "lucide-react";
 import { getSupabaseBrowserClient } from "../../../../lib/supabase/client";
 
 type Category = { id: string; name: string; slug: string; };
-const compatibilityOptions = [
-  { value: "minecraft_bedrock", label: "Minecraft Bedrock" },
-  { value: "junkbot_viewer", label: "JunkBot Viewer" },
-  { value: "roblox_studio_asset", label: "Roblox Studio asset" },
-  { value: "external_resource", label: "External resource" },
-  { value: "documentation", label: "Documentation" },
-];
+
+const compatibilityLabel: Record<string, string> = {
+  minecraft_bedrock: "Minecraft Bedrock",
+  roblox_studio_asset: "Roblox Studio",
+  junkbot_viewer: "JunkBot Viewer",
+  external_resource: "External resource",
+  documentation: "Documentation",
+};
+function compatibilityForCategory(slug: string) {
+  if (["minecraft-addons","behavior-packs","resource-packs","texture-packs","shaders","worlds-maps","skins","sounds-music","ui-hud","animations"].includes(slug)) return "minecraft_bedrock";
+  if (["roblox-plugins","roblox-models-assets","roblox-scripts-templates","roblox-ui-audio"].includes(slug)) return "roblox_studio_asset";
+  return "external_resource";
+}
 
 function makeSlug(value: string) {
   return value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80);
@@ -108,8 +114,8 @@ export default function NewCreatorListingPage() {
           <label>Listing title<input required minLength={3} maxLength={90} value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Example: Forest Atmosphere Pack"/></label>
           <label>Short description <span>Up to 180 characters</span><input maxLength={180} value={shortDescription} onChange={(event) => setShortDescription(event.target.value)} placeholder="A concise summary shown in marketplace cards."/></label>
           <label>Full description <span>Explain what is included, how it works, and any requirements.</span><textarea required minLength={10} maxLength={12000} rows={7} value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Describe the content and its intended use."/></label>
-          <label>Category<select required value={categoryId} onChange={(event) => setCategoryId(event.target.value)}>{categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
-          <label>Compatibility<select required value={compatibility} onChange={(event) => setCompatibility(event.target.value)}><option value="" disabled>Choose the target platform</option>{compatibilityOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
+          <label>Category<select required value={categoryId} onChange={(event) => { const selected = categories.find((category) => category.id === event.target.value); setCategoryId(event.target.value); setCompatibility(compatibilityForCategory(selected?.slug || "")); }}>{categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
+          <label>Target platform<input readOnly value={compatibilityLabel[compatibility] || "Choose a category"} /></label>
           <label>Supported platforms <span>Separate values with commas.</span><input value={platforms} onChange={(event) => setPlatforms(event.target.value)} placeholder="e.g. Bedrock Android, Windows or Roblox Studio"/></label>
           <button className="button primary" type="submit" disabled={saving || !categoryId}><Save size={16}/>{saving ? "Saving draft..." : "Save private draft"}</button>
           {error && <p className="form-status" role="alert">{error}</p>}
