@@ -52,6 +52,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
         compatibility: row.compatibility,
         category: row.categories?.name || "Other",
         creator: row.profiles?.display_name || "Community creator",
+        previewFileId: undefined,
       }));
       if (listings.length) {
         const { data: previewRows } = await supabase.from("listing_files")
