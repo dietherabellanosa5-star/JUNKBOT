@@ -124,7 +124,7 @@ def inspect_archive(data):
         return False, "Archive could not be safely inspected: " + str(exc)[:180]
 
 def update_record(file_id, values):
-    query = urllib.parse.urlencode({"id": "eq." + file_id})
+    query = urllib.parse.urlencode({"id": "eq." + file_id, "scan_status": "eq.quarantined"})
     api_request("listing_files?" + query, "PATCH", values)
 
 def process_file(item, engine_version):
