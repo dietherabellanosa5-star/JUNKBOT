@@ -4,10 +4,13 @@ JunkBot uses Supabase for PostgreSQL, authentication, and private object storage
 
 ## Create the project
 1. Create a Supabase project.
-2. Run the SQL migrations in order, through the latest migration in `supabase/migrations/`. The current repository includes migrations 0015–0021 in addition to the original saved-listing notification migration; apply all migrations in numeric order before testing the corresponding moderation and notification features.
+2. Run the SQL migrations in order, through the latest migration in `supabase/migrations/`, including 0025 for the expanded Minecraft Bedrock catalog taxonomy and compatibility label.
 3. In Project Settings -> API, copy the project URL and publishable/anon key.
 4. Add those values to `.env.local` using `.env.example`.
 5. Add the Supabase service-role key as `SUPABASE_SERVICE_ROLE_KEY` only to the server environment. Never prefix it with `NEXT_PUBLIC_`, commit it, or put it in browser code.
+
+## Minecraft Bedrock catalog
+Migration 0025 adds dedicated categories for Minecraft add-ons, behavior packs, resource packs, texture packs, shaders/visuals, worlds/maps, skins, sounds/music, UI/HUD, animations/particles, and tools/guides. It also adds the explicit `minecraft_bedrock` compatibility label. The creator upload route accepts `.mcworld` archives and the scanner applies the same ZIP safety inspection as other Bedrock package formats. Category availability does not mean the catalog is already populated; creators must submit content they own or have permission to distribute.
 
 ## Creator workflow
 - `/creators/apply` accepts authenticated creator applications.
@@ -26,9 +29,9 @@ JunkBot uses Supabase for PostgreSQL, authentication, and private object storage
 ## Quarantined uploads
 The server endpoint is `POST /api/creator/uploads`. It expects multipart form fields `file`, `listingId`, and `versionId`. It requires a signed-in approved creator, ownership of a draft/rejected listing, and a version belonging to that listing.
 
-Accepted file extensions: ZIP, MCPACK, MCADDON, PNG, JPG/JPEG, WEBP, OGG, MP3, WAV, and GLB. Maximum file size is 50 MB. The route requires a bounded `Content-Length`, enforces a 51 MB multipart request ceiling while streaming the body, limits each creator to 10 upload attempts per rolling hour through the atomic quota in migration 0006, checks file signatures, creates a random storage path, calculates SHA-256, stores the object in the private `listing-quarantine` bucket, and records it with `scan_status = quarantined`.
+Accepted file extensions: ZIP, MCPACK, MCADDON, MCWORLD, PNG, JPG/JPEG, WEBP, OGG, MP3, WAV, and GLB. Maximum file size is 50 MB. The route requires a bounded `Content-Length`, enforces a 51 MB multipart request ceiling while streaming the body, limits each creator to 10 upload attempts per rolling hour through the atomic quota in migration 0006, checks file signatures, creates a random storage path, calculates SHA-256, stores the object in the private `listing-quarantine` bucket, and records it with `scan_status = quarantined`.
 
-**Quarantine is not malware scanning.** ZIP-based content may contain unsafe files, and signature checks do not prove a file is safe. No public download or automatic extraction is enabled. Migration 0007 adds malware/archive result fields and a database guard: only a service-role server process can transition a file to clean, and it must provide scanner name/version, completion time, a clean malware result, and a passed archive inspection for ZIP/MCPACK/MCADDON files. Existing clean records are returned to quarantine by that migration.
+**Quarantine is not malware scanning.** ZIP-based content may contain unsafe files, and signature checks do not prove a file is safe. No public download or automatic extraction is enabled. Migration 0007 adds malware/archive result fields and a database guard: only a service-role server process can transition a file to clean, and it must provide scanner name/version, completion time, a clean malware result, and a passed archive inspection for ZIP/MCPACK/MCADDON/MCWORLD files. Existing clean records are returned to quarantine by that migration.
 
 ## Remaining launch requirements
 - Deploy the private ClamAV worker described in `scanner/README.md` with `docker-compose.scanner.yml`. Migrations 0008–0009 add atomic claims, retry limits, and per-claim fencing tokens so expired workers cannot overwrite a newer scan. Migration 0023 rejects jobs after the retry budget is exhausted without releasing the file. The worker includes optional orphaned-object cleanup, disabled by default; operators must first review a 48-hour-grace dry run before enabling deletion. The worker must be running and tested before uploads can be released.
@@ -60,7 +63,7 @@ In Vercel, open the `junkbot` project, then Settings -> Environment Variables. A
 Do not paste secret values into GitHub, source files, issues, or chat. Add the variables in Vercel's dashboard, then redeploy so the deployment receives them. The homepage can render without Supabase configuration, but authenticated creator, moderation, and upload flows require the backend configuration and applied migrations.
 
 Before enabling public uploads:
-1. Apply every migration in `supabase/migrations/` in numeric order to the intended Supabase project, including 0015 through 0024.
+1. Apply every migration in `supabase/migrations/` in numeric order to the intended Supabase project, including 0015 through 0025.
 2. Create the private `listing-quarantine` storage bucket and verify its access policies using the migrations/setup instructions.
 3. Deploy the ClamAV scanner worker using `scanner/README.md` and `docker-compose.scanner.yml`; configure its server-side Supabase credentials as secrets in the worker host.
 4. Verify scanner claims, clean attestations, archive inspection, RLS, upload rollback, and signed downloads in a separate test project.
