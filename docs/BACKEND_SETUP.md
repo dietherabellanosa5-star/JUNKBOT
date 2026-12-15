@@ -46,3 +46,24 @@ Install dependencies and run `npm run dev`. The public landing page does not req
 - Preview images remain private while quarantined. The marketplace and listing detail page select only image files with `scan_status = clean` attached to a published listing.
 - `GET /api/preview/[fileId]` rechecks the clean scan status, published listing, matching version, and image MIME type before issuing a short-lived signed storage redirect. It never exposes the private storage path or service-role key.
 - A listing without an approved image uses the built-in category placeholder. Uploading an image does not bypass creator review or listing publication.
+
+## Vercel deployment setup
+
+The public site is deployed at https://junkbot.vercel.app. GitHub pushes to the production branch trigger Vercel deployments.
+
+In Vercel, open the `junkbot` project, then Settings -> Environment Variables. Add the following values for Production (and Preview/Development only when those environments are being used):
+
+- `NEXT_PUBLIC_SUPABASE_URL`: the Supabase project URL from Project Settings -> API.
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`: the project's publishable/anon key. This is intended for browser use; database access must still be protected by RLS.
+- `SUPABASE_SERVICE_ROLE_KEY`: the service-role secret from Project Settings -> API. Mark it sensitive/encrypted, keep it server-only, and never add a `NEXT_PUBLIC_` prefix.
+
+Do not paste secret values into GitHub, source files, issues, or chat. Add the variables in Vercel's dashboard, then redeploy so the deployment receives them. The homepage can render without Supabase configuration, but authenticated creator, moderation, and upload flows require the backend configuration and applied migrations.
+
+Before enabling public uploads:
+1. Apply every migration in `supabase/migrations/` in numeric order to the intended Supabase project, including 0015 and 0016.
+2. Create the private `listing-quarantine` storage bucket and verify its access policies using the migrations/setup instructions.
+3. Deploy the ClamAV scanner worker using `scanner/README.md` and `docker-compose.scanner.yml`; configure its server-side Supabase credentials as secrets in the worker host.
+4. Verify scanner claims, clean attestations, archive inspection, RLS, upload rollback, and signed downloads in a separate test project.
+5. Keep uploads disabled until those checks pass. A quarantined upload is not a malware scan result.
+
+After adding or changing environment variables, trigger a fresh Vercel deployment. Never use a service-role key in client components or expose it in browser bundles.
