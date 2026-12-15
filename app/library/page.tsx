@@ -1,27 +1,48 @@
-"use client";
-import { useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Search, ShieldCheck } from "lucide-react";
-import { categories, listings } from "../../lib/catalog";
+import { ArrowLeft } from "lucide-react";
+import LibraryBrowser, { type PublicListing } from "./library-browser";
+import { getSupabaseServerClient } from "../../lib/supabase/server";
 import "../globals.css";
 
-export default function LibraryPage() {
-  const [query, setQuery] = useState("");
-  const [category, setCategory] = useState("All");
-  const results = useMemo(() => listings.filter(item =>
-    (category === "All" || item.category === category) &&
-    [item.title,item.category,item.creator,item.description].join(" ").toLowerCase().includes(query.toLowerCase())
-  ), [query, category]);
+export const dynamic = "force-dynamic";
+
+export default async function LibraryPage() {
+  const supabase = await getSupabaseServerClient();
+  let listings: PublicListing[] = [];
+  let backendUnavailable = !supabase;
+
+  if (supabase) {
+    const { data, error } = await supabase
+      .from("listings")
+      .select("id,slug,title,short_description,description,compatibility,categories(name),profiles!listings_creator_id_fkey(display_name)")
+      .eq("status", "published")
+      .order("published_at", { ascending: false })
+      .limit(100);
+
+    if (!error && data) {
+      listings = data.map((row: any) => ({
+        id: row.id,
+        slug: row.slug,
+        title: row.title,
+        short_description: row.short_description || "",
+        description: row.description || "",
+        compatibility: row.compatibility,
+        category: row.categories?.name || "Other",
+        creator: row.profiles?.display_name || "Community creator",
+      }));
+    } else {
+      backendUnavailable = true;
+    }
+  }
+
   return <main className="library-page">
     <header className="topbar"><Link className="brand" href="/"><span className="brand-mark">J</span><span>Junk<span className="brand-accent">Bot</span></span></Link><Link className="creator-link" href="/"> <ArrowLeft size={16}/> Back home</Link></header>
     <section className="section">
       <div className="section-kicker">COMMUNITY CONTENT</div><h1 className="library-title">Explore the library</h1>
-      <p className="library-subtitle">Search community resources and check compatibility before using a download.</p>
-      <label className="library-search"><Search size={18}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search titles, creators, or content..." /></label>
-      <div className="filter-row">{categories.map(item=><button key={item} className={category===item?"filter-chip selected":"filter-chip"} onClick={()=>setCategory(item)}>{item}</button>)}</div>
-      <div className="results-count">{results.length} {results.length===1?"result":"results"}</div>
-      {results.length ? <div className="library-grid">{results.map(item=><article className="library-card" key={item.slug}><div className="library-card-art"><span>{item.type}</span></div><div className="library-card-body"><div className="feature-kind">{item.category}</div><h2>{item.title}</h2><p>by {item.creator}</p><div className="compat"><ShieldCheck size={14}/>{item.compatibility}</div><Link className="text-link" href={"/content/"+item.slug}>View details <span>→</span></Link></div></article>)}</div> : <div className="empty-results">No content matches that search. Try another keyword or category.</div>}
-      <p className="library-disclaimer">Catalog entries are demonstration listings, not downloadable files. Community publishing and verified downloads are not enabled yet.</p>
+      <p className="library-subtitle">Browse published community resources and check compatibility before using a download.</p>
+      {backendUnavailable && <div className="notice-panel">The live catalog is temporarily unavailable. Confirm that Supabase is configured and migrations are applied.</div>}
+      <LibraryBrowser listings={listings}/>
+      <p className="library-disclaimer">Only published listings appear here. Files are served separately through the secure download review process.</p>
     </section>
   </main>;
 }
