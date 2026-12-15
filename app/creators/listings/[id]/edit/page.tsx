@@ -6,14 +6,16 @@ import { useParams } from "next/navigation";
 import { ArrowLeft, Save, Plus } from "lucide-react";
 import { getSupabaseBrowserClient } from "../../../../../lib/supabase/client";
 
-type Category = { id: string; name: string };
+type Category = { id: string; name: string; slug: string };
 type Listing = { id: string; creator_id: string; category_id: string | null; title: string; short_description: string; description: string; compatibility: string; supported_platforms: string[]; status: string };
-const compatibilityOptions = [
-  { value: "junkbot_viewer", label: "JunkBot Viewer" },
-  { value: "roblox_studio_asset", label: "Roblox Studio asset" },
-  { value: "external_resource", label: "External resource" },
-  { value: "documentation", label: "Documentation" },
-];
+
+
+const compatibilityLabel: Record<string,string> = { minecraft_bedrock:"Minecraft Bedrock", roblox_studio_asset:"Roblox Studio", junkbot_viewer:"JunkBot Viewer", external_resource:"External resource", documentation:"Documentation" };
+function compatibilityForCategory(slug:string) {
+  if (["minecraft-addons","behavior-packs","resource-packs","texture-packs","shaders","worlds-maps","skins","sounds-music","ui-hud","animations"].includes(slug)) return "minecraft_bedrock";
+  if (["roblox-plugins","roblox-models-assets","roblox-scripts-templates","roblox-ui-audio"].includes(slug)) return "roblox_studio_asset";
+  return "external_resource";
+}
 function makeSlug(value: string) { return value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80); }
 
 export default function EditCreatorListingPage() {
@@ -42,7 +44,7 @@ export default function EditCreatorListingPage() {
       const [profileResult,listingResult,categoryResult]=await Promise.all([
         supabase.from("profiles").select("role").eq("id",user.id).maybeSingle(),
         supabase.from("listings").select("id,creator_id,category_id,title,short_description,description,compatibility,supported_platforms,status").eq("id",listingId).eq("creator_id",user.id).maybeSingle(),
-        supabase.from("categories").select("id,name").eq("is_active",true).order("sort_order")
+        supabase.from("categories").select("id,name,slug").eq("is_active",true).order("sort_order")
       ]);
       if(!active)return;
       if(profileResult.data?.role!=="creator"&&profileResult.data?.role!=="admin"){setError("Approved creator access is required.");}
@@ -51,7 +53,7 @@ export default function EditCreatorListingPage() {
       else{
         const item=listingResult.data as Listing;
         setTitle(item.title);setShortDescription(item.short_description);setDescription(item.description);
-        setCategoryId(item.category_id||"");setCompatibility(item.compatibility);
+        setCategoryId(item.category_id||"");setCompatibility(categoryResult.data?.find((category:any)=>category.id===item.category_id)?.slug ? compatibilityForCategory(categoryResult.data.find((category:any)=>category.id===item.category_id).slug) : item.compatibility);
         setPlatforms((item.supported_platforms||[]).join(", "));setStatus(item.status);
       }
       if(categoryResult.error)setError("Could not load categories. Check the database migrations.");
@@ -86,8 +88,8 @@ export default function EditCreatorListingPage() {
         <label>Listing title<input required minLength={3} maxLength={90} value={title} onChange={e=>setTitle(e.target.value)}/></label>
         <label>Short description <span>Up to 180 characters</span><input maxLength={180} value={shortDescription} onChange={e=>setShortDescription(e.target.value)}/></label>
         <label>Full description<textarea required minLength={10} maxLength={12000} rows={7} value={description} onChange={e=>setDescription(e.target.value)}/></label>
-        <label>Category<select required value={categoryId} onChange={e=>setCategoryId(e.target.value)}>{categories.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
-        <label>Compatibility<select value={compatibility} onChange={e=>setCompatibility(e.target.value)}>{compatibilityOptions.map(o=><option key={o.value} value={o.value}>{o.label}</option>)}</select></label>
+        <label>Category<select required value={categoryId} onChange={e=>{const selected=categories.find(c=>c.id===e.target.value);setCategoryId(e.target.value);setCompatibility(compatibilityForCategory(selected?.slug||""));}}>{categories.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+        <label>Target platform<input readOnly value={compatibilityLabel[compatibility]||"Choose a category"}/></label>
         <label>Supported platforms<input value={platforms} onChange={e=>setPlatforms(e.target.value)} placeholder="Android, Windows"/></label>
         <button className="button primary" type="submit" disabled={saving||!categoryId}><Save size={16}/>{saving?"Saving...":"Save changes"}</button>
         {error&&<p className="form-status" role="alert">{error}</p>}
