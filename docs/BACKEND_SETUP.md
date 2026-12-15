@@ -4,7 +4,7 @@ JunkBot uses Supabase for PostgreSQL, authentication, and private object storage
 
 ## Create the project
 1. Create a Supabase project.
-2. Run the SQL migrations in order: `0001_initial_schema.sql` through `0010_listing_submission_moderation.sql`.
+2. Run the SQL migrations in order: `0001_initial_schema.sql` through `0011_reports_copyright_appeals.sql`.
 3. In Project Settings -> API, copy the project URL and publishable/anon key.
 4. Add those values to `.env.local` using `.env.example`.
 5. Add the Supabase service-role key as `SUPABASE_SERVICE_ROLE_KEY` only to the server environment. Never prefix it with `NEXT_PUBLIC_`, commit it, or put it in browser code.
@@ -16,10 +16,12 @@ JunkBot uses Supabase for PostgreSQL, authentication, and private object storage
 - The creator dashboard links to listing editing and version/file management.
 - `/admin/review` is the creator-application review queue.
 - `/admin/listings` is the listing moderation queue.
+- `/admin/reports` is the queue for community reports, copyright concerns, and creator appeals.
 - Creator approval is performed by the `review_creator_application` database function.
 - Migration 0004 prevents duplicate pending applications.
 - Migration 0005 prevents creators from changing file scan status.
 - Migration 0010 adds `submit_listing_for_review` and `moderate_listing`, plus a database trigger that blocks direct creator status changes. Submission requires an approved creator, a complete listing, at least one version, at least one file, and valid clean malware/archive scan attestations for every file. Only an administrator can publish through the moderation function. Publishing rechecks every file's attestation and records an audit action.
+- Migration 0011 adds `submit_listing_report`, `submit_copyright_report`, `review_listing_report`, `review_copyright_report`, and `review_creator_appeal`. Authenticated users can report published listings; account-level limits and one-active-report constraints reduce duplicate abuse. Copyright concerns are community reports, not formal legal takedown notices. Creators can appeal their own rejected or removed listings. Admin decisions are audited; accepting an appeal returns an eligible listing to draft for correction and resubmission, never directly to public status.
 
 ## Quarantined uploads
 The server endpoint is `POST /api/creator/uploads`. It expects multipart form fields `file`, `listingId`, and `versionId`. It requires a signed-in approved creator, ownership of a draft/rejected listing, and a version belonging to that listing.
@@ -34,7 +36,7 @@ Accepted file extensions: ZIP, MCPACK, MCADDON, PNG, JPG/JPEG, WEBP, OGG, MP3, W
 - The admin quarantine queue is available at `/admin/uploads`; it can inspect metadata and reject/remove quarantined objects, but cannot approve or mark files clean.
 - `GET /api/download/[fileId]` issues a 60-second signed link only when the file's scan status is `clean`, its listing is `published`, and its version belongs to that listing.
 - Verify ClamAV connectivity, current signatures, archive preflight, RLS, storage access, upload rollback, authorization, and end-to-end behavior in a separate Supabase test project before production use.
-- Complete privacy, retention, copyright takedown, and incident-response procedures.
+- Complete privacy, retention, formal copyright takedown, and incident-response procedures.
 
 ## Local development
 Install dependencies and run `npm run dev`. The public landing page does not require Supabase credentials, but creator and upload features do.
