@@ -158,6 +158,72 @@ def update_record(file_id, claim_token, values):
     if not json.loads(updated.decode("utf-8")):
         raise RuntimeError("Scanner claim expired or was replaced; result was not written")
 
+def cleanup_orphaned_objects():
+    """Delete only old private-bucket objects with no listing_files metadata row.
+
+    Disabled by default. Enable explicitly after testing in a non-production
+    project. Objects younger than the configured grace period are never touched.
+    """
+    if os.getenv("ORPHAN_CLEANUP_ENABLED", "false").lower() != "true":
+        return
+    grace_hours = max(24, int(os.getenv("ORPHAN_CLEANUP_GRACE_HOURS", "48")))
+    cutoff = datetime.now(timezone.utc).timestamp() - grace_hours * 3600
+    cutoff_iso = datetime.fromtimestamp(cutoff, timezone.utc).isoformat()
+    referenced = set()
+    offset = 0
+    page_size = 1000
+    while True:
+        query = urllib.parse.urlencode({"select": "storage_path", "limit": page_size, "offset": offset})
+        rows = json.loads(api_request("listing_files?" + query).decode("utf-8"))
+        for row in rows:
+            path = row.get("storage_path")
+            if isinstance(path, str) and path:
+                referenced.add(path)
+        if len(rows) < page_size:
+            break
+        offset += page_size
+
+    offset = 0
+    deleted = 0
+    inspected = 0
+    while True:
+        query = urllib.parse.urlencode({
+            "select": "name,created_at",
+            "bucket_id": "eq.listing-quarantine",
+            "created_at": "lt." + cutoff_iso,
+            "limit": page_size,
+            "offset": offset,
+        })
+        objects = json.loads(api_request("storage.objects?" + query).decode("utf-8"))
+        if not objects:
+            break
+        for obj in objects:
+            name = obj.get("name")
+            created_at = obj.get("created_at")
+            if not isinstance(name, str) or not name or not isinstance(created_at, str):
+                continue
+            try:
+                created = datetime.fromisoformat(created_at.replace("Z", "+00:00"))
+            except ValueError:
+                continue
+            if created.timestamp() >= cutoff or name in referenced:
+                continue
+            inspected += 1
+            if os.getenv("ORPHAN_CLEANUP_DRY_RUN", "true").lower() != "false":
+                print(json.dumps({"orphan_candidate": name, "action": "dry_run"}), flush=True)
+                continue
+            encoded = urllib.parse.quote(name, safe="/")
+            api_request("object/listing-quarantine/" + encoded, "DELETE", storage=True)
+            deleted += 1
+            print(json.dumps({"orphan_removed": name}), flush=True)
+        if len(objects) < page_size:
+            break
+        offset += page_size
+    print(json.dumps({"orphan_cleanup": "complete", "candidates": inspected,
+                      "deleted": deleted, "grace_hours": grace_hours,
+                      "dry_run": os.getenv("ORPHAN_CLEANUP_DRY_RUN", "true").lower() != "false"}), flush=True)
+
+
 def process_file(item, engine_version):
     file_id = item["id"]
     claim_token = item.get("scanner_claim_token")
@@ -213,6 +279,7 @@ def process_file(item, engine_version):
             print(json.dumps({"file_id": file_id, "error": str(exc)[:500]}), flush=True)
 
 def main():
+    last_cleanup = 0.0
     while True:
         try:
             version = clamd_command("VERSION")
@@ -221,6 +288,11 @@ def main():
             batch = claim_batch()
             for item in batch:
                 process_file(item, version)
+            cleanup_interval = max(3600, int(os.getenv("ORPHAN_CLEANUP_INTERVAL_SECONDS", "21600")))
+            now = time.monotonic()
+            if now - last_cleanup >= cleanup_interval:
+                cleanup_orphaned_objects()
+                last_cleanup = now
         except Exception as exc:
             print(json.dumps({"worker_error": str(exc)[:500]}), flush=True)
         time.sleep(POLL_SECONDS)
