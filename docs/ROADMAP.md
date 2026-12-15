@@ -29,13 +29,15 @@
 - [x] Reopen and edit own draft or rejected listings.
 - [x] Create version records with changelog and minimum viewer version.
 - [x] Add creator UI for version file uploads through the private quarantine API.
-- [ ] Add listing submission checks and moderation remediation guidance.
-- [ ] Add creator submission status and clear remediation guidance.
+- [x] Add guarded creator submission workflow with file scan-attestation checks.
+- [x] Show submission action and status in creator dashboard.
 - [ ] Deploy and test Supabase authentication and storage in a dedicated test project.
-- [ ] Add creator submission status and clear remediation guidance.
 
 ## M3 — Moderation and file safety
 - [x] Protected admin review and upload quarantine dashboards.
+- [x] Add pending listing review queue with version and scan details.
+- [x] Add admin approve/reject actions with moderation audit records.
+- [x] Require valid clean scan attestations before publishing.
 - [x] Private storage and signed-download gate.
 - [x] Scanner attestation database guard and fenced worker claims.
 - [x] ClamAV/archive scanner worker implementation and automated archive tests.
