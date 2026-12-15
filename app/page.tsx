@@ -15,6 +15,10 @@ const categories = [
   { slug: "worlds-maps", name: "Worlds & Maps", detail: "Community worlds and playable maps", icon: Compass },
   { slug: "skins", name: "Skins & Character Packs", detail: "Original character designs", icon: UserRound },
   { slug: "sounds-music", name: "Sounds & Music", detail: "Audio replacements and original tracks", icon: AudioLines },
+  { slug: "roblox-plugins", name: "Roblox Studio Plugins", detail: "Tools for authorized Studio workflows", icon: WandSparkles },
+  { slug: "roblox-models-assets", name: "Roblox Models & Assets", detail: "Original models, meshes, and textures", icon: Box },
+  { slug: "roblox-scripts-templates", name: "Roblox Scripts & Templates", detail: "Reusable Studio code and project templates", icon: Blocks },
+  { slug: "roblox-ui-audio", name: "Roblox UI & Audio", detail: "Interface and audio assets for Studio projects", icon: AudioLines },
 ];
 
 export const dynamic = "force-dynamic";
