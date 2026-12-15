@@ -59,5 +59,29 @@ class ArchiveInspectionTests(unittest.TestCase):
         ok, _ = inspect_archive(b"not a zip archive")
         self.assertFalse(ok)
 
+
+from unittest.mock import patch
+from worker import update_record
+
+class ScannerClaimFencingTests(unittest.TestCase):
+    @patch("worker.api_request")
+    def test_update_is_scoped_to_claim_token(self, mocked_request):
+        mocked_request.return_value = b'[{"id":"file-1"}]'
+        update_record("file-1", "token-123", {"scan_status": "clean"})
+        args = mocked_request.call_args.args
+        self.assertIn("scanner_claim_token=eq.token-123", args[0])
+        self.assertIn("scan_status=eq.quarantined", args[0])
+        self.assertEqual(args[1], "PATCH")
+
+    @patch("worker.api_request")
+    def test_replaced_claim_cannot_be_updated(self, mocked_request):
+        mocked_request.return_value = b"[]"
+        with self.assertRaisesRegex(RuntimeError, "claim expired or was replaced"):
+            update_record("file-1", "stale-token", {"scan_status": "clean"})
+
+    def test_missing_claim_token_is_rejected(self):
+        with self.assertRaisesRegex(RuntimeError, "claim token is missing"):
+            update_record("file-1", None, {"scan_status": "clean"})
+
 if __name__ == "__main__":
     unittest.main()
