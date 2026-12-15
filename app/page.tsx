@@ -68,7 +68,7 @@ export default async function Home() {
 
       <section className="section" id="categories">
         <div className="section-heading"><div><div className="section-kicker">BROWSE THE LIBRARY</div><h2>Find your next favorite</h2><p>Explore content by type and discover new creators.</p></div><a className="text-link" href="/library">View all categories <ChevronRight size={17}/></a></div>
-        <div className="category-grid">{categories.map(({name, detail, icon: Icon}) => <a className="category-card" href={"/library?category="+slug} key={slug}><span className="category-icon"><Icon size={23}/></span><span className="category-title">{name}</span><span className="category-detail">{detail}</span><ArrowRight className="category-arrow" size={17}/></a>)}</div>
+        <div className="category-grid">{categories.map(({slug, name, detail, icon: Icon}) => <a className="category-card" href={"/library?category="+slug} key={slug}><span className="category-icon"><Icon size={23}/></span><span className="category-title">{name}</span><span className="category-detail">{detail}</span><ArrowRight className="category-arrow" size={17}/></a>)}</div>
       </section>
 
       <section className="featured-section">
