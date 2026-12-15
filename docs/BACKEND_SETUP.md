@@ -40,3 +40,9 @@ Accepted file extensions: ZIP, MCPACK, MCADDON, PNG, JPG/JPEG, WEBP, OGG, MP3, W
 
 ## Local development
 Install dependencies and run `npm run dev`. The public landing page does not require Supabase credentials, but creator and upload features do.
+
+## Public listing image previews
+- PNG, JPEG, and WebP files can be uploaded through the same creator version-upload flow as other supported assets.
+- Preview images remain private while quarantined. The marketplace and listing detail page select only image files with `scan_status = clean` attached to a published listing.
+- `GET /api/preview/[fileId]` rechecks the clean scan status, published listing, matching version, and image MIME type before issuing a short-lived signed storage redirect. It never exposes the private storage path or service-role key.
+- A listing without an approved image uses the built-in category placeholder. Uploading an image does not bypass creator review or listing publication.
