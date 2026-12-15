@@ -39,6 +39,11 @@ def api_request(path, method="GET", payload=None, storage=False):
         headers["Prefer"] = "return=minimal"
     req = urllib.request.Request(base + path, data=data, headers=headers, method=method)
     with urllib.request.urlopen(req, timeout=90) as response:
+        if storage:
+            body = response.read(MAX_DOWNLOAD + 1)
+            if len(body) > MAX_DOWNLOAD:
+                raise ValueError("Stored object exceeds scanner size limit")
+            return body
         return response.read()
 
 def claim_batch():
