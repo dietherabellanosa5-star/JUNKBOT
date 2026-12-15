@@ -7,12 +7,14 @@ import { getSupabaseServerClient } from "../lib/supabase/server";
 import NotificationBell from "../components/notification-bell";
 
 const categories = [
-  { name: "Mods & Add-ons", detail: "Gameplay extensions and community creations", icon: Blocks },
-  { name: "Resource Packs", detail: "Textures, materials, and visual assets", icon: Box },
-  { name: "Shaders", detail: "Lighting and visual presets for supported viewers", icon: Sparkles },
-  { name: "Sounds & Music", detail: "Audio packs and scene soundtracks", icon: AudioLines },
-  { name: "Animations", detail: "Motion, effects, and character assets", icon: WandSparkles },
-  { name: "Worlds & Scenes", detail: "Maps and compatible 3D environments", icon: Compass },
+  { slug: "minecraft-addons", name: "Minecraft Add-ons", detail: "Combined Bedrock add-on packages", icon: Blocks },
+  { slug: "behavior-packs", name: "Behavior Packs", detail: "Gameplay, entities, and item behavior", icon: WandSparkles },
+  { slug: "resource-packs", name: "Resource Packs", detail: "Textures, models, sounds, and assets", icon: Box },
+  { slug: "texture-packs", name: "Texture Packs", detail: "Visual styles for supported Bedrock versions", icon: Sparkles },
+  { slug: "shaders", name: "Shaders & Visuals", detail: "Device and renderer-aware visual packs", icon: Sparkles },
+  { slug: "worlds-maps", name: "Worlds & Maps", detail: "Community worlds and playable maps", icon: Compass },
+  { slug: "skins", name: "Skins & Character Packs", detail: "Original character designs", icon: UserRound },
+  { slug: "sounds-music", name: "Sounds & Music", detail: "Audio replacements and original tracks", icon: AudioLines },
 ];
 
 export const dynamic = "force-dynamic";
@@ -66,7 +68,7 @@ export default async function Home() {
 
       <section className="section" id="categories">
         <div className="section-heading"><div><div className="section-kicker">BROWSE THE LIBRARY</div><h2>Find your next favorite</h2><p>Explore content by type and discover new creators.</p></div><a className="text-link" href="/library">View all categories <ChevronRight size={17}/></a></div>
-        <div className="category-grid">{categories.map(({name, detail, icon: Icon}) => <a className="category-card" href="#discover" key={name}><span className="category-icon"><Icon size={23}/></span><span className="category-title">{name}</span><span className="category-detail">{detail}</span><ArrowRight className="category-arrow" size={17}/></a>)}</div>
+        <div className="category-grid">{categories.map(({name, detail, icon: Icon}) => <a className="category-card" href={"/library?category="+slug} key={slug}><span className="category-icon"><Icon size={23}/></span><span className="category-title">{name}</span><span className="category-detail">{detail}</span><ArrowRight className="category-arrow" size={17}/></a>)}</div>
       </section>
 
       <section className="featured-section">
