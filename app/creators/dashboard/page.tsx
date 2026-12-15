@@ -44,8 +44,8 @@ export default function CreatorDashboardPage(){
     const {data:{user}}=await supabase.auth.getUser();if(!user){setError("Sign in before submitting an appeal.");return;}
     const reason=appealReasons[id]||"";if(reason.trim().length<20){setError("Appeals need at least 20 characters explaining the decision you want reviewed.");return;}
     setSubmitting("appeal-"+id);setError("");setNotice("");
-    const {error:appealError}=await supabase.from("creator_appeals").insert({listing_id:id,creator_id:user.id,reason});
-    if(appealError)setError(appealError.message||"Could not submit appeal. You may already have an open appeal.");
+    const {error:appealError}=await supabase.rpc("submit_creator_appeal",{p_listing_id:id,p_reason:reason.trim()});
+    if(appealError)setError(appealError.message||"Could not submit appeal. Check the appeal rules and try again.");
     else{setNotice("Appeal submitted for administrator review.");setAppealReasons(old=>({...old,[id]:""}));const {data}=await supabase.from("creator_appeals").select("id,listing_id,reason,status,admin_note,created_at").eq("creator_id",user.id).order("created_at",{ascending:false});setAppeals((data||[]) as Appeal[]);}
     setSubmitting("");
   }
