@@ -4,7 +4,7 @@ JunkBot uses Supabase for PostgreSQL, authentication, and private object storage
 
 ## Create the project
 1. Create a Supabase project.
-2. Run the SQL migrations in order: `0001_initial_schema.sql` through `0011_reports_copyright_appeals.sql`.
+2. Run the SQL migrations in order: `0001_initial_schema.sql` through `0012_review_permissions.sql`.
 3. In Project Settings -> API, copy the project URL and publishable/anon key.
 4. Add those values to `.env.local` using `.env.example`.
 5. Add the Supabase service-role key as `SUPABASE_SERVICE_ROLE_KEY` only to the server environment. Never prefix it with `NEXT_PUBLIC_`, commit it, or put it in browser code.
@@ -21,7 +21,7 @@ JunkBot uses Supabase for PostgreSQL, authentication, and private object storage
 - Migration 0004 prevents duplicate pending applications.
 - Migration 0005 prevents creators from changing file scan status.
 - Migration 0010 adds `submit_listing_for_review` and `moderate_listing`, plus a database trigger that blocks direct creator status changes. Submission requires an approved creator, a complete listing, at least one version, at least one file, and valid clean malware/archive scan attestations for every file. Only an administrator can publish through the moderation function. Publishing rechecks every file's attestation and records an audit action.
-- Migration 0011 adds `submit_listing_report`, `submit_copyright_report`, `review_listing_report`, `review_copyright_report`, and `review_creator_appeal`. Authenticated users can report published listings; account-level limits and one-active-report constraints reduce duplicate abuse. Copyright concerns are community reports, not formal legal takedown notices. Creators can appeal their own rejected or removed listings. Admin decisions are audited; accepting an appeal returns an eligible listing to draft for correction and resubmission, never directly to public status.
+- Migration 0011 adds `submit_listing_report`, `submit_copyright_report`, `review_listing_report`, `review_copyright_report`, and `review_creator_appeal`. Authenticated users can report published listings; account-level limits and one-active-report constraints reduce duplicate abuse. Copyright concerns are community reports, not formal legal takedown notices. Creators can appeal their own rejected or removed listings. Admin decisions are audited; accepting an appeal returns an eligible listing to draft for correction and resubmission, never directly to public status. Migration 0012 limits reviews to published listings, prevents creators reviewing their own listings, and keeps each account to one review per listing.
 
 ## Quarantined uploads
 The server endpoint is `POST /api/creator/uploads`. It expects multipart form fields `file`, `listingId`, and `versionId`. It requires a signed-in approved creator, ownership of a draft/rejected listing, and a version belonging to that listing.
