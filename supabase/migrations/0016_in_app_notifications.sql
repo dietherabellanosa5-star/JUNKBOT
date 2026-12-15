@@ -40,7 +40,7 @@ begin
  if new.status is distinct from old.status then
   insert into public.notifications(user_id,notification_type,title,message,href)
   values(new.reporter_id,'report_update','Your content report was updated',
-   'The status of your report is now: '||replace(new.status,'_',' ')||'.'||case when coalesce(new.details,'')<>'' then ' Moderator note: '||left(new.details,700) else '' end,
+   'The status of your report is now: '||replace(new.status,'_',' ')||'.',
    '/reports');
  end if;
  return new;
