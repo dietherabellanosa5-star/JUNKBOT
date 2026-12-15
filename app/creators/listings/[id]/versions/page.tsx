@@ -7,7 +7,12 @@ import { ArrowLeft, Upload, Plus, RefreshCw } from "lucide-react";
 import { getSupabaseBrowserClient } from "../../../../../lib/supabase/client";
 
 type Version = { id:string; version:string; changelog:string; min_app_version:string|null; created_at:string };
-type UploadRow = { id:string; version_id:string; original_filename:string; size_bytes:number; scan_status:string; created_at:string };
+type UploadRow = { id:string; version_id:string; original_filename:string; size_bytes:number; scan_status:string; created_at:string; malware_scan_status:string|null; archive_inspection_status:string|null; scanner_attempts:number|null; scan_completed_at:string|null }; 
+function scanLabel(status:string){
+  if(status==="clean")return {label:"Approved by scanner",tone:"approved",detail:"Automated checks passed. This file may be included when the listing is approved."};
+  if(status==="rejected")return {label:"Rejected",tone:"rejected",detail:"This file did not pass automated checks or was rejected by moderation. Replace it with a corrected file."};
+  return {label:"Waiting for scan",tone:"pending",detail:"The file is private and cannot be downloaded while it waits for automated checks."};
+}
 const MAX_BYTES=50*1024*1024;
 
 export default function ListingVersionsPage(){
@@ -36,7 +41,7 @@ export default function ListingVersionsPage(){
     if(!["draft","rejected"].includes(listing.status)){setError("Versions can only be managed while a listing is a draft or rejected.");setLoading(false);return;}
     const [v,f]=await Promise.all([
       supabase.from("listing_versions").select("id,version,changelog,min_app_version,created_at").eq("listing_id",listingId).order("created_at",{ascending:false}),
-      supabase.from("listing_files").select("id,version_id,original_filename,size_bytes,scan_status,created_at").eq("listing_id",listingId).order("created_at",{ascending:false})
+      supabase.from("listing_files").select("id,version_id,original_filename,size_bytes,scan_status,created_at,malware_scan_status,archive_inspection_status,scanner_attempts,scan_completed_at").eq("listing_id",listingId).order("created_at",{ascending:false})
     ]);
     if(v.error||f.error)setError("Could not load version records. Check database migrations and policies.");
     else{
@@ -108,7 +113,7 @@ export default function ListingVersionsPage(){
         <div className="dashboard-panel">
           <div className="dashboard-panel-head"><h2>Existing versions and uploads</h2><button className="button secondary" type="button" onClick={()=>{setLoading(true);void refresh();}}><RefreshCw size={14}/> Refresh</button></div>
           {versions.length===0?<p className="dashboard-muted">No versions created yet.</p>:<div className="dashboard-list">{versions.map(v=><article className="dashboard-item" key={v.id}><div><strong>Version {v.version}</strong><small>{v.changelog||"No changelog provided"} · {new Date(v.created_at).toLocaleDateString()}</small></div><span className="status-pill pending">{uploads.filter(f=>f.version_id===v.id).length} files</span></article>)}</div>}
-          {uploads.length>0&&<div className="dashboard-list">{uploads.map(f=><article className="dashboard-item" key={f.id}><div><strong>{f.original_filename}</strong><small>{(f.size_bytes/1024/1024).toFixed(2)} MB · {new Date(f.created_at).toLocaleDateString()}</small></div><span className={"status-pill "+(f.scan_status==="clean"?"approved":f.scan_status==="rejected"?"rejected":"pending")}>{f.scan_status}</span></article>)}</div>}
+          {uploads.length>0&&<div className="dashboard-list">{uploads.map(f=>{const scan=scanLabel(f.scan_status);return <article className="dashboard-item" key={f.id}><div><strong>{f.original_filename}</strong><small>{(f.size_bytes/1024/1024).toFixed(2)} MB · Uploaded {new Date(f.created_at).toLocaleDateString()}</small><small>{scan.detail}</small>{f.scan_status==="clean"&&<small>Malware: {f.malware_scan_status||"verified"} · Archive: {f.archive_inspection_status||"not required"}{f.scan_completed_at?" · Checked "+new Date(f.scan_completed_at).toLocaleString():""}</small>}{f.scan_status==="quarantined"&&<small>Scan attempts: {f.scanner_attempts??0} of 5</small>}</div><span className={"status-pill "+scan.tone}>{scan.label}</span></article>})}</div>}
         </div>
       </>}
       {error&&versions.length>0&&<p className="form-status" role="alert">{error}</p>}
