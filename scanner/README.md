@@ -40,7 +40,7 @@ The service-role key is available only inside the private worker container. Neve
 ## Operational notes
 
 - Keep ClamAV definitions updated. Monitor ClamAV and worker logs and alert if the scanner is unhealthy.
-- Confirm the ClamAV image honors the configured `CLAMD_CONF_*` size settings. Its `StreamMaxLength` must be at least 60 MB and `MaxScanSize` at least 300 MB for current upload limits. If the image version ignores these variables, mount a tested clamd configuration instead; do not silently accept scan-limit errors.
+- The official ClamAV container applies `CLAMD_CONF_*` environment variables to `clamd.conf`; this stack sets `StreamMaxLength` to 60 MB, `MaxFileSize` to 60 MB, and `MaxScanSize` to 300 MB. Check container startup logs and run an end-to-end test to confirm the effective values. ClamAV recommends provisioning around 4 GB of RAM for its signature databases.
 - The worker never extracts archives or executes uploaded content.
 - Archive preflight is a structural safety check, not a guarantee that a mod is compatible or trustworthy. Human moderation and rights review are still required.
 - Automatic retries stop after five attempts. Investigate failures before retrying through a trusted server-side maintenance process.
