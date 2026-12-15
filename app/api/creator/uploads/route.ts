@@ -12,6 +12,7 @@ const BUCKET = "listing-quarantine";
 const TYPES: Record<string, string> = {
   zip: "application/zip", mcpack: "application/zip", mcaddon: "application/zip", mcworld: "application/zip",
   png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp",
+  lua: "text/plain", luau: "text/plain", rbxm: "application/octet-stream", rbxmx: "application/xml", rbxl: "application/octet-stream", rbxlx: "application/xml",
   ogg: "audio/ogg", mp3: "audio/mpeg", wav: "audio/wav", glb: "model/gltf-binary",
 };
 
@@ -27,6 +28,17 @@ function detectType(bytes: Buffer, ext: string): boolean {
   if (ext === "mp3") return bytes.toString("ascii", 0, 3) === "ID3" || (bytes[0] === 0xff && (bytes[1] & 0xe0) === 0xe0);
   if (ext === "wav") return bytes.toString("ascii", 0, 4) === "RIFF" && bytes.toString("ascii", 8, 12) === "WAVE";
   if (ext === "glb") return bytes.toString("ascii", 0, 4) === "glTF";
+  if (["rbxm", "rbxl"].includes(ext)) return bytes.length >= 8 && bytes.toString("ascii", 0, 8) === "<roblox!";
+  if (["rbxmx", "rbxlx"].includes(ext)) {
+    if (bytes.includes(0)) return false;
+    const text = bytes.toString("utf8").replace(/^\\uFEFF/, "").trimStart();
+    return text.startsWith("<?xml") || text.startsWith("<roblox");
+  }
+  if (["lua", "luau"].includes(ext)) {
+    if (bytes.includes(0)) return false;
+    try { new TextDecoder("utf-8", { fatal: true }).decode(bytes); return true; }
+    catch { return false; }
+  }
   return false;
 }
 
