@@ -186,3 +186,54 @@ revoke all on function public.review_creator_appeal(uuid,text,text) from public,
 grant execute on function public.review_listing_report(uuid,text,text) to authenticated;
 grant execute on function public.review_copyright_report(uuid,text,text) to authenticated;
 grant execute on function public.review_creator_appeal(uuid,text,text) to authenticated;
+
+-- Route reports through validated, account-rate-limited RPCs instead of direct table inserts.
+drop policy if exists "Users create reports" on public.reports;
+drop policy if exists "Users submit copyright concerns for published listings" on public.copyright_reports;
+
+create unique index reports_one_active_per_reporter_listing
+on public.reports(reporter_id,listing_id)
+where status in ('open','reviewing');
+
+create unique index copyright_reports_one_active_per_reporter_listing
+on public.copyright_reports(reporter_id,listing_id)
+where status in ('open','reviewing');
+
+create or replace function public.submit_copyright_report(
+  p_listing_id uuid,
+  p_work_description text,
+  p_details text
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare new_id uuid;
+begin
+  if auth.uid() is null then raise exception 'Sign in is required'; end if;
+  if char_length(btrim(coalesce(p_work_description,''))) not between 5 and 300 then
+    raise exception 'Describe the work using 5 to 300 characters';
+  end if;
+  if char_length(btrim(coalesce(p_details,''))) not between 20 and 3000 then
+    raise exception 'Provide 20 to 3000 characters of details';
+  end if;
+  if not exists(select 1 from public.listings where id=p_listing_id and status='published') then
+    raise exception 'Published listing not found';
+  end if;
+  if exists(select 1 from public.copyright_reports where reporter_id=auth.uid() and listing_id=p_listing_id and status in ('open','reviewing')) then
+    raise exception 'You already have an open copyright concern for this listing';
+  end if;
+  if (select count(*) from public.copyright_reports where reporter_id=auth.uid() and created_at > now()-interval '24 hours') >= 3 then
+    raise exception 'Daily copyright concern limit reached';
+  end if;
+  insert into public.copyright_reports(listing_id,reporter_id,work_description,details)
+  values(p_listing_id,auth.uid(),btrim(p_work_description),btrim(p_details))
+  returning id into new_id;
+  return new_id;
+end;
+$$;
+
+revoke all on function public.submit_copyright_report(uuid,text,text) from public, anon;
+grant execute on function public.submit_copyright_report(uuid,text,text) to authenticated;
+
