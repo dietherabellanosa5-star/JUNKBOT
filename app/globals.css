@@ -121,3 +121,14 @@
 .page-link:hover{border-color:#83d39a;color:#e5f6e8}
 .page-link.disabled{opacity:.4;pointer-events:none}
 @media(max-width:520px){.library-filter-controls{display:grid;grid-template-columns:1fr 1fr}.library-select{min-width:0}.library-apply{grid-column:1/-1;width:100%}.library-pagination{gap:10px}.page-link{padding:9px 10px}}
+
+
+/* Approved creator image previews */
+.library-card-art{position:relative;overflow:hidden}
+.library-card-art img{object-fit:cover}
+.detail-preview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:30px 0}
+.detail-preview{display:block;position:relative;overflow:hidden;aspect-ratio:16/10;border:1px solid var(--line);border-radius:12px;background:#0e2016}
+.detail-preview img{width:100%;height:100%;object-fit:cover;transition:transform .2s ease}
+.detail-preview:hover img{transform:scale(1.025)}
+.detail-art{display:grid;place-items:center;text-align:center;padding:15px}
+@media(max-width:520px){.detail-preview-grid{grid-template-columns:1fr}.detail-preview{aspect-ratio:16/10}}
