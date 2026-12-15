@@ -60,7 +60,7 @@ In Vercel, open the `junkbot` project, then Settings -> Environment Variables. A
 Do not paste secret values into GitHub, source files, issues, or chat. Add the variables in Vercel's dashboard, then redeploy so the deployment receives them. The homepage can render without Supabase configuration, but authenticated creator, moderation, and upload flows require the backend configuration and applied migrations.
 
 Before enabling public uploads:
-1. Apply every migration in `supabase/migrations/` in numeric order to the intended Supabase project, including 0015, 0016, 0017, 0018, 0019, 0020, and 0021.
+1. Apply every migration in `supabase/migrations/` in numeric order to the intended Supabase project, including 0015, 0016, 0017, 0018, 0019, 0020, 0021, and 0022.
 2. Create the private `listing-quarantine` storage bucket and verify its access policies using the migrations/setup instructions.
 3. Deploy the ClamAV scanner worker using `scanner/README.md` and `docker-compose.scanner.yml`; configure its server-side Supabase credentials as secrets in the worker host.
 4. Verify scanner claims, clean attestations, archive inspection, RLS, upload rollback, and signed downloads in a separate test project.
