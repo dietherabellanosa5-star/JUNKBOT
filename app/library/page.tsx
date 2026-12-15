@@ -87,7 +87,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
   };
 
   return <main className="library-page">
-    <header className="topbar"><Link className="brand" href="/"><span className="brand-mark">J</span><span>Junk<span className="brand-accent">Bot</span></span></Link><div className="detail-nav"><NotificationBell/><Link className="creator-link" href="/"><ArrowLeft size={16}/> Back home</Link><Link className="creator-link" href="/favorites"><Heart size={16}/> Saved</Link></div></header>
+    <header className="topbar"><Link className="brand" href="/"><span className="brand-mark">J</span><span>Junk<span className="brand-accent">Bot</span></span></Link><div className="detail-nav"><NotificationBell/><Link className="creator-link" href="/creators">Creators</Link><Link className="creator-link" href="/"><ArrowLeft size={16}/> Back home</Link><Link className="creator-link" href="/favorites"><Heart size={16}/> Saved</Link></div></header>
     <section className="section">
       <div className="section-kicker">COMMUNITY CONTENT</div><h1 className="library-title">Explore the library</h1>
       <p className="library-subtitle">Browse published community resources and check compatibility before using a download.</p>
