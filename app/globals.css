@@ -150,3 +150,11 @@
 .library-card-body>p>a{color:#a9d9b4;text-decoration:none}
 .library-card-body>p>a:hover{text-decoration:underline}
 @media(max-width:520px){.creator-profile-hero{align-items:flex-start;gap:15px;padding:18px}.creator-avatar{width:62px;height:62px;border-radius:16px;font-size:25px}.creator-listings-heading h2{font-size:19px}}
+
+
+/* Account notification indicator */
+.notification-bell-link{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;width:36px;height:36px;border:1px solid var(--line);border-radius:9px;background:#102117;color:#cde8d2;text-decoration:none;transition:border-color .18s ease,background .18s ease}
+.notification-bell-link:hover{border-color:#83d39a;background:#183322;color:#eff8f0}
+.notification-bell-count{position:absolute;top:-6px;right:-6px;display:grid;place-items:center;min-width:17px;height:17px;padding:0 4px;border:2px solid #0b1b12;border-radius:20px;background:#a9d9b4;color:#092012;font-size:9px;font-weight:800;line-height:1}
+.top-actions .notification-bell-link{margin-right:2px}
+@media(max-width:520px){.notification-bell-link{width:34px;height:34px}}
