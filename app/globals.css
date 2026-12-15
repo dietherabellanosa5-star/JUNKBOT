@@ -132,3 +132,21 @@
 .detail-preview:hover img{transform:scale(1.025)}
 .detail-art{display:grid;place-items:center;text-align:center;padding:15px}
 @media(max-width:520px){.detail-preview-grid{grid-template-columns:1fr}.detail-preview{aspect-ratio:16/10}}
+
+
+/* Public creator profiles */
+.creator-profile-section{max-width:1120px}
+.creator-profile-hero{display:flex;align-items:center;gap:22px;padding:28px;margin:24px 0 38px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(120deg,#11271a,#0d1d14)}
+.creator-avatar{display:grid;place-items:center;flex:none;width:88px;height:88px;border:1px solid #477652;border-radius:22px;background:#1a3a25;color:#b8e8c2;font-size:34px;font-weight:800}
+.creator-profile-copy{min-width:0}
+.creator-profile-copy .library-title{margin:4px 0;font-size:clamp(26px,4vw,38px)}
+.creator-handle{margin:0;color:#8fa394;font-size:12px}
+.creator-bio{max-width:680px;margin:14px 0 12px;color:#c3d4c7;font-size:13px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.creator-bio-empty{color:#819687;font-style:italic}
+.creator-stat{display:flex;align-items:center;gap:7px;color:#9bc9a5;font-size:12px}
+.creator-listings-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:18px}
+.creator-listings-heading h2{margin:5px 0 0;color:#e6f2e8;font-size:22px}
+.creator-listings-heading>span{color:#8fa394;font-size:11px}
+.library-card-body>p>a{color:#a9d9b4;text-decoration:none}
+.library-card-body>p>a:hover{text-decoration:underline}
+@media(max-width:520px){.creator-profile-hero{align-items:flex-start;gap:15px;padding:18px}.creator-avatar{width:62px;height:62px;border-radius:16px;font-size:25px}.creator-listings-heading h2{font-size:19px}}
