@@ -20,10 +20,9 @@ export default function NotificationBell(){
   void load();
   const supabase=getSupabaseBrowserClient();
   if(!supabase)return;
-  const {data:{subscription}}=supabase.auth.onAuthStateChange(()=>{void load();});
   const onFocus=()=>{void load();};
   window.addEventListener("focus",onFocus);
-  return()=>{subscription.unsubscribe();window.removeEventListener("focus",onFocus);};
+  return()=>{window.removeEventListener("focus",onFocus);};
  },[load]);
  return <Link className="notification-bell-link" href="/notifications" aria-label={ready?("Notifications, "+count+" unread"):"Notifications"} title="Notifications"><Bell size={17}/>{count>0&&<span className="notification-bell-count">{count>99?"99+":count}</span>}</Link>;
 }
