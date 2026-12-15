@@ -31,8 +31,8 @@ The service-role key is available only inside the private worker container. Neve
 ## Processing behavior
 
 1. The worker claims up to five quarantined uploads through the service-role-only `claim_quarantined_files` RPC. Claims use row locks and expire after 15 minutes.
-2. It downloads each object from the private `listing-quarantine` bucket and checks the downloaded byte count against metadata.
-3. ClamAV scans the bytes through its private INSTREAM socket.
+2. It downloads each object from the private `listing-quarantine` bucket and verifies both the byte count and SHA-256 digest against upload metadata.
+3. ClamAV scans the verified bytes through its private INSTREAM socket.
 4. ZIP, MCPACK, and MCADDON files receive a no-extraction archive preflight. It rejects traversal paths, absolute paths, duplicate names, symbolic links, encrypted entries, nested archives, special filesystem entries, too many entries, oversized expansion, and extreme compression ratios.
 5. Only when ClamAV reports clean and required archive inspection passes does the worker set the file to clean. Infected or structurally rejected uploads are marked rejected. Service errors remain quarantined and are retried up to five times.
 6. The database guard accepts scan-state changes only from the service role and independently checks the attestation fields before allowing clean status.
