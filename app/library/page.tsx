@@ -28,7 +28,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
       (async () => {
         let request = supabase
           .from("listings")
-          .select("id,slug,title,short_description,description,compatibility,published_at,categories!inner(name,slug),profiles!listings_creator_id_fkey(display_name)", { count: "exact" })
+          .select("id,slug,title,short_description,description,compatibility,published_at,categories!inner(name,slug),profiles!listings_creator_id_fkey(display_name,username)", { count: "exact" })
           .eq("status", "published");
         if (categorySlug !== "all") request = request.eq("categories.slug", categorySlug);
         if (safeQuery) request = request.or(`title.ilike.%${safeQuery}%,short_description.ilike.%${safeQuery}%,description.ilike.%${safeQuery}%`);
@@ -52,6 +52,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
         compatibility: row.compatibility,
         category: row.categories?.name || "Other",
         creator: row.profiles?.display_name || "Community creator",
+        creatorUsername: row.profiles?.username || null,
         previewFileId: undefined,
       }));
       if (listings.length) {
