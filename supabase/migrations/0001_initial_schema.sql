@@ -202,7 +202,7 @@ on public.listings for select
 using (status = 'published' or creator_id = auth.uid() or public.is_admin());
 create policy "Creators create their own listings"
 on public.listings for insert
-with check (creator_id = auth.uid() and status = 'draft' and not public.is_admin());
+with check (creator_id = auth.uid() and status = 'draft' and exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'creator'));
 create policy "Creators update their own unpublished listings"
 on public.listings for update
 using (creator_id = auth.uid() and status in ('draft', 'rejected') or public.is_admin())
