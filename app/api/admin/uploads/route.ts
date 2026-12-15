@@ -30,7 +30,7 @@ export async function GET() {
   const ctx = await clients();
   if ("error" in ctx) return NextResponse.json({ error: ctx.error }, { status: ctx.status || 503 });
   const { data, error } = await ctx.admin.from("listing_files")
-    .select("id,listing_id,version_id,original_filename,mime_type,size_bytes,sha256,scan_status,created_at,storage_path,malware_scan_status,archive_inspection_status,scan_engine,scan_engine_version,scan_completed_at,scanner_attempts,scanner_last_error,listings(title,slug,creator_id),listing_versions(version)")
+    .select("id,listing_id,version_id,original_filename,mime_type,size_bytes,sha256,scan_status,created_at,storage_path,malware_scan_status,archive_inspection_status,scan_engine,scan_engine_version,scan_completed_at,scanner_attempts,scanner_last_error,scanner_claimed_at,listings(title,slug,creator_id),listing_versions(version)")
     .in("scan_status", ["quarantined", "rejected"])
     .order("created_at", { ascending: true }).limit(100);
   if (error) return NextResponse.json({ error: "Could not load the quarantine queue." }, { status: 500 });
@@ -87,9 +87,15 @@ export async function POST(request: Request) {
   if (removeError) {
     return NextResponse.json({ error: "The upload is marked rejected, but its private stored object could not be removed. Retry removal from this queue." }, { status: 502 });
   }
-  await ctx.admin.from("moderation_actions").insert({
+  const { error: auditError } = await ctx.admin.from("moderation_actions").insert({
     admin_id: ctx.user.id, listing_id: file.listing_id,
     action: "rejected_quarantined_upload", notes: "Rejected and removed quarantined upload.",
   });
+  if (auditError) {
+    return NextResponse.json({
+      success: true,
+      warning: "The private file was removed, but the moderation audit entry could not be saved. Notify the platform owner before further moderation.",
+    }, { status: 207 });
+  }
   return NextResponse.json({ success: true, message: "Upload rejected and private file removed." });
 }
