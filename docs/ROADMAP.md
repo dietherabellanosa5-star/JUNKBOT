@@ -52,8 +52,9 @@
 
 ## M4 — User library
 - [x] Save and remove favorites; view a personal saved-listings page.
-- [ ] Collections for organizing saved content.
-- [ ] Download history and update notifications.
+- [x] User-created collections for organizing saved listings.
+- [x] Private download history with sign-in required for downloads.
+- [ ] Update notifications when saved content receives a new version.
 - [x] Listing ratings and reviews with published-listing and creator-self-review restrictions.
 
 ## M5 — Clients and viewer
