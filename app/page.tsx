@@ -34,7 +34,7 @@ export default function Home() {
           <div className="eyebrow"><span className="pulse"/> THE COMMUNITY GAMING LIBRARY</div>
           <h1>Your games.<br/><span>Your kind of world.</span></h1>
           <p className="hero-copy">Discover community-made mods, resource packs, sounds, visual presets, and creative assets in one carefully curated place.</p>
-          <div className="hero-buttons"><a className="button primary" href="#discover">Explore the library <ArrowRight size={17}/></a><a className="button secondary" href="#creators"><UploadCloud size={17}/> Become a creator</a></div>
+          <div className="hero-buttons"><a className="button primary" href="/library">Explore the library <ArrowRight size={17}/></a><a className="button secondary" href="#creators"><UploadCloud size={17}/> Become a creator</a></div>
           <div className="hero-note"><ShieldCheck size={16}/> Reviewed submissions · Clear compatibility · Creator-first</div>
         </div>
         <div className="hero-art" aria-label="Abstract JunkBot green geometric emblem">
@@ -46,18 +46,18 @@ export default function Home() {
       </section>
 
       <section className="search-wrap" id="discover">
-        <div className="search-box"><Search size={20}/><input aria-label="Search content" placeholder="Search mods, resource packs, creators..."/><button>Search</button></div>
+        <div className="search-box"><Search size={20}/><input aria-label="Search content" placeholder="Search mods, resource packs, creators..."/><a className="search-submit" href="/library">Search</a></div>
         <div className="quick-tags"><span>Popular:</span><a href="#categories">Textures</a><a href="#categories">Shaders</a><a href="#categories">Audio</a><a href="#categories">Animations</a></div>
       </section>
 
       <section className="section" id="categories">
-        <div className="section-heading"><div><div className="section-kicker">BROWSE THE LIBRARY</div><h2>Find your next favorite</h2><p>Explore content by type and discover new creators.</p></div><a className="text-link" href="#discover">View all categories <ChevronRight size={17}/></a></div>
+        <div className="section-heading"><div><div className="section-kicker">BROWSE THE LIBRARY</div><h2>Find your next favorite</h2><p>Explore content by type and discover new creators.</p></div><a className="text-link" href="/library">View all categories <ChevronRight size={17}/></a></div>
         <div className="category-grid">{categories.map(({name, detail, icon: Icon}) => <a className="category-card" href="#discover" key={name}><span className="category-icon"><Icon size={23}/></span><span className="category-title">{name}</span><span className="category-detail">{detail}</span><ArrowRight className="category-arrow" size={17}/></a>)}</div>
       </section>
 
       <section className="featured-section">
         <div className="section section-inner">
-          <div className="section-heading"><div><div className="section-kicker">HANDPICKED</div><h2>Featured discoveries</h2><p>A preview of the kinds of community content JunkBot will host.</p></div><a className="text-link" href="#discover">Explore library <ChevronRight size={17}/></a></div>
+          <div className="section-heading"><div><div className="section-kicker">HANDPICKED</div><h2>Featured discoveries</h2><p>A preview of the kinds of community content JunkBot will host.</p></div><a className="text-link" href="/library">Explore library <ChevronRight size={17}/></a></div>
           <div className="featured-grid">{featured.map((item) => <article className="feature-card" key={item.title}><div className={`feature-art ${item.tone}`}><div className="art-orb"/><div className="art-lines"/><span className="art-label">JUNKBOT / COMMUNITY</span></div><div className="feature-info"><span className="feature-kind">{item.kind}</span><h3>{item.title}</h3><p>by {item.creator}</p><div className="feature-foot"><span className="compat"><ShieldCheck size={13}/>{item.tag}</span><span className="preview-label">Concept preview</span></div></div></article>)}</div>
         </div>
       </section>
