@@ -25,7 +25,10 @@
 - [x] Creator application and administrator review workflow.
 - [x] Creator dashboard for application and listing status.
 - [x] Private quarantine upload endpoint with file validation and per-account quota.
-- [ ] Complete creator listing editor and version management UI.
+- [x] Create private creator listing drafts with category and compatibility metadata.
+- [x] Reopen and edit own draft or rejected listings.
+- [ ] Add version creation and secure file-upload UI.
+- [ ] Add creator submission status and clear remediation guidance.
 - [ ] Deploy and test Supabase authentication and storage in a dedicated test project.
 - [ ] Add creator submission status and clear remediation guidance.
 
