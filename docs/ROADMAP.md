@@ -1,30 +1,42 @@
 # JunkBot Development Roadmap
 
-## Current milestone: M0 — Website foundation
-- [x] Replace legacy repository identity and README.
+## M0 — Website foundation
 - [x] Establish product and compatibility specifications.
 - [x] Create responsive dark-green marketplace landing page.
-- [x] Add initial web project configuration.
-- [x] Add CI build workflow.
-- [ ] Run and fix the first automated build.
-- [ ] Replace preview cards with real database-backed listings.
+- [x] Set up the Next.js application and continuous integration workflow.
+- [x] Create the initial Supabase schema and category seeds.
+- [x] Add server-side Supabase client support.
+- [x] Connect the homepage featured section to published database listings.
+- [x] Connect library search, category filters, and listing detail pages to published database listings.
+- [ ] Deploy the website and configure production environment variables.
+- [ ] Complete responsive, accessibility, and real-device QA.
 
 ## M1 — Marketplace
-- [ ] Database schema for users, creators, listings, files, categories, versions, reviews, and reports.
-- [ ] Browse, category, search, sorting, and listing detail routes.
-- [ ] Empty, loading, and error states.
-- [ ] Accessibility and responsive QA.
+- [x] Publicly browse published listings only.
+- [x] Search published listings by title, category, creator, and description.
+- [x] Filter by categories present in the live catalog.
+- [x] Open database-backed listing detail pages.
+- [x] Show useful empty and backend-unavailable states.
+- [ ] Add sorting controls and pagination.
+- [ ] Add real listing cover images and preview media.
+- [ ] Add listing moderation and creator publishing end-to-end tests.
 
 ## M2 — Creator Hub
-- [ ] Authentication and creator onboarding.
-- [ ] Upload form with metadata and file validation.
-- [ ] Private quarantine storage.
-- [ ] Submission status and version updates.
+- [x] Creator application and administrator review workflow.
+- [x] Creator dashboard for application and listing status.
+- [x] Private quarantine upload endpoint with file validation and per-account quota.
+- [ ] Complete creator listing editor and version management UI.
+- [ ] Deploy and test Supabase authentication and storage in a dedicated test project.
+- [ ] Add creator submission status and clear remediation guidance.
 
-## M3 — Moderation
-- [ ] Admin roles and protected dashboard.
-- [ ] Review queue and moderation actions.
-- [ ] Reports, takedowns, appeals, and audit log.
+## M3 — Moderation and file safety
+- [x] Protected admin review and upload quarantine dashboards.
+- [x] Private storage and signed-download gate.
+- [x] Scanner attestation database guard and fenced worker claims.
+- [x] ClamAV/archive scanner worker implementation and automated archive tests.
+- [ ] Deploy the scanner stack on a trusted server.
+- [ ] Verify real ClamAV connectivity, signatures, and end-to-end scan outcomes.
+- [ ] Complete reports, takedowns, appeals, audit review, and incident procedures.
 
 ## M4 — User library
 - [ ] Favorites and collections.
@@ -38,4 +50,4 @@
 - [ ] Compatibility tests and security review.
 
 ## Release gate
-No public upload/download launch until authentication, authorization, file validation, storage access controls, moderation, privacy documentation, and security testing are in place.
+No public upload/download launch until production authentication, authorization, storage access controls, malware scanning, archive inspection, moderation, privacy documentation, and security testing have been verified. The scanner code and CI tests do not mean the scanner is deployed or active.
