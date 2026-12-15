@@ -10,7 +10,7 @@ JunkBot uses Supabase for PostgreSQL, authentication, and private object storage
 5. Add the Supabase service-role key as `SUPABASE_SERVICE_ROLE_KEY` only to the server environment. Never prefix it with `NEXT_PUBLIC_`, commit it, or put it in browser code.
 
 ## Game content catalogs
-Migration 0026 adds Roblox Studio categories for plugins, models/assets, scripts/templates, and UI/audio. These are separate from Minecraft Bedrock categories and require the `roblox_studio_asset` compatibility label. Roblox content is for authorized Roblox Studio use only; no client injection or exploit functionality is supported.
+Migration 0026 adds Roblox Studio categories for plugins, models/assets, scripts/templates, and UI/audio. These are separate from Minecraft Bedrock categories and require the `roblox_studio_asset` compatibility label. Migration 0027 enforces the category/compatibility pairing in the database, so a Roblox Studio listing cannot be tagged as a Bedrock pack or vice versa. Creator forms automatically select the platform from the chosen category. Roblox content is for authorized Roblox Studio use only; no client injection or exploit functionality is supported.
 
 ## Minecraft Bedrock catalog
 Migration 0025 adds dedicated categories for Minecraft add-ons, behavior packs, resource packs, texture packs, shaders/visuals, worlds/maps, skins, sounds/music, UI/HUD, animations/particles, and tools/guides. It also adds the explicit `minecraft_bedrock` compatibility label. The creator upload route accepts `.mcworld` archives and the scanner applies the same ZIP safety inspection as other Bedrock package formats. Category availability does not mean the catalog is already populated; creators must submit content they own or have permission to distribute.
@@ -32,7 +32,7 @@ Migration 0025 adds dedicated categories for Minecraft add-ons, behavior packs, 
 ## Quarantined uploads
 The server endpoint is `POST /api/creator/uploads`. It expects multipart form fields `file`, `listingId`, and `versionId`. It requires a signed-in approved creator, ownership of a draft/rejected listing, and a version belonging to that listing.
 
-Accepted file extensions: ZIP, MCPACK, MCADDON, MCWORLD, PNG, JPG/JPEG, WEBP, OGG, MP3, WAV, and GLB. Maximum file size is 50 MB. The route requires a bounded `Content-Length`, enforces a 51 MB multipart request ceiling while streaming the body, limits each creator to 10 upload attempts per rolling hour through the atomic quota in migration 0006, checks file signatures, creates a random storage path, calculates SHA-256, stores the object in the private `listing-quarantine` bucket, and records it with `scan_status = quarantined`.
+Accepted file extensions: ZIP, MCPACK, MCADDON, MCWORLD, RBXM, RBXMX, RBXL, RBXLX, LUA, LUAU, PNG, JPG/JPEG, WEBP, OGG, MP3, WAV, and GLB. Roblox binary model/place files receive a format-header check; XML model/place files receive a basic XML-header check; Lua/Luau source files must be valid UTF-8 text without NUL bytes. All uploaded content remains quarantined until ClamAV and the applicable archive inspection checks pass. Maximum file size is 50 MB. The route requires a bounded `Content-Length`, enforces a 51 MB multipart request ceiling while streaming the body, limits each creator to 10 upload attempts per rolling hour through the atomic quota in migration 0006, checks file signatures, creates a random storage path, calculates SHA-256, stores the object in the private `listing-quarantine` bucket, and records it with `scan_status = quarantined`.
 
 **Quarantine is not malware scanning.** ZIP-based content may contain unsafe files, and signature checks do not prove a file is safe. No public download or automatic extraction is enabled. Migration 0007 adds malware/archive result fields and a database guard: only a service-role server process can transition a file to clean, and it must provide scanner name/version, completion time, a clean malware result, and a passed archive inspection for ZIP/MCPACK/MCADDON/MCWORLD files. Existing clean records are returned to quarantine by that migration.
 
@@ -66,7 +66,7 @@ In Vercel, open the `junkbot` project, then Settings -> Environment Variables. A
 Do not paste secret values into GitHub, source files, issues, or chat. Add the variables in Vercel's dashboard, then redeploy so the deployment receives them. The homepage can render without Supabase configuration, but authenticated creator, moderation, and upload flows require the backend configuration and applied migrations.
 
 Before enabling public uploads:
-1. Apply every migration in `supabase/migrations/` in numeric order to the intended Supabase project, including 0015 through 0026.
+1. Apply every migration in `supabase/migrations/` in numeric order to the intended Supabase project, including 0015 through 0027.
 2. Create the private `listing-quarantine` storage bucket and verify its access policies using the migrations/setup instructions.
 3. Deploy the ClamAV scanner worker using `scanner/README.md` and `docker-compose.scanner.yml`; configure its server-side Supabase credentials as secrets in the worker host.
 4. Verify scanner claims, clean attestations, archive inspection, RLS, upload rollback, and signed downloads in a separate test project.
