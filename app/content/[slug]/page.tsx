@@ -27,10 +27,12 @@ export default async function ContentPage({ params }: { params: Promise<{slug:st
   const record = item as any;
   const category = record.categories?.name || "Community content";
   const { data: previewFiles } = await supabase.from("listing_files")
-    .select("id,mime_type,created_at")
+    .select("id,mime_type,created_at,preview_order,preview_hidden")
     .eq("listing_id", item.id)
     .eq("scan_status", "clean")
     .in("mime_type", ["image/png", "image/jpeg", "image/webp"])
+    .eq("preview_hidden", false)
+    .order("preview_order", { ascending: true })
     .order("created_at", { ascending: true })
     .limit(6);
   const previews = previewFiles || [];
