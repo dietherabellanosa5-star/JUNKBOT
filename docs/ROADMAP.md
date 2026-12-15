@@ -27,7 +27,9 @@
 - [x] Private quarantine upload endpoint with file validation and per-account quota.
 - [x] Create private creator listing drafts with category and compatibility metadata.
 - [x] Reopen and edit own draft or rejected listings.
-- [ ] Add version creation and secure file-upload UI.
+- [x] Create version records with changelog and minimum viewer version.
+- [x] Add creator UI for version file uploads through the private quarantine API.
+- [ ] Add listing submission checks and moderation remediation guidance.
 - [ ] Add creator submission status and clear remediation guidance.
 - [ ] Deploy and test Supabase authentication and storage in a dedicated test project.
 - [ ] Add creator submission status and clear remediation guidance.
