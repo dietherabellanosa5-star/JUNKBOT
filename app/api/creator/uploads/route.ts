@@ -7,6 +7,7 @@ import { createClient } from "@supabase/supabase-js";
 export const runtime = "nodejs";
 
 const MAX_FILE_BYTES = 50 * 1024 * 1024;
+const MAX_REQUEST_BYTES = MAX_FILE_BYTES + 1024 * 1024;
 const BUCKET = "listing-quarantine";
 const TYPES: Record<string, string> = {
   zip: "application/zip", mcpack: "application/zip", mcaddon: "application/zip",
@@ -34,6 +35,28 @@ function safeFilename(name: string): string {
   return cleaned || "upload.bin";
 }
 
+async function readBoundedBody(request: Request): Promise<Buffer> {
+  const reader = request.body?.getReader();
+  if (!reader) throw new Error("empty");
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > MAX_REQUEST_BYTES) {
+        await reader.cancel();
+        throw new Error("too_large");
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  return Buffer.concat(chunks.map((chunk) => Buffer.from(chunk)), total);
+}
+
 export async function POST(request: Request) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -42,8 +65,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Upload service is not configured." }, { status: 503 });
   }
 
-  const declaredLength = Number(request.headers.get("content-length") || "0");
-  if (declaredLength > MAX_FILE_BYTES + 1024 * 1024) {
+  const declaredLengthHeader = request.headers.get("content-length");
+  if (!declaredLengthHeader || !/^\\d+$/.test(declaredLengthHeader)) {
+    return NextResponse.json({ error: "A valid Content-Length header is required for bounded uploads." }, { status: 411 });
+  }
+  if (Number(declaredLengthHeader) < 1 || Number(declaredLengthHeader) > MAX_REQUEST_BYTES) {
     return NextResponse.json({ error: "Upload request exceeds the 50 MB limit." }, { status: 413 });
   }
 
@@ -64,9 +90,28 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Approved creator access is required." }, { status: 403 });
   }
 
+  const admin = createClient(url, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
+  const { data: quotaAllowed, error: quotaError } = await admin.rpc("consume_creator_upload_quota", { p_user_id: user.id });
+  if (quotaError) {
+    return NextResponse.json({ error: "Upload protection is temporarily unavailable." }, { status: 503 });
+  }
+  if (quotaAllowed !== true) {
+    return NextResponse.json({ error: "Upload limit reached. Try again after the hourly limit resets." }, { status: 429 });
+  }
+
+  let body: Buffer;
+  try { body = await readBoundedBody(request); }
+  catch (error) {
+    const tooLarge = error instanceof Error && error.message === "too_large";
+    return NextResponse.json({ error: tooLarge ? "Upload request exceeds the 50 MB limit." : "Could not read the upload request." }, { status: tooLarge ? 413 : 400 });
+  }
+
   let form: FormData;
-  try { form = await request.formData(); }
-  catch { return NextResponse.json({ error: "Invalid upload form." }, { status: 400 }); }
+  try {
+    form = await new Request(request.url, { method: "POST", headers: request.headers, body }).formData();
+  } catch {
+    return NextResponse.json({ error: "Invalid upload form." }, { status: 400 });
+  }
 
   const file = form.get("file");
   const listingId = form.get("listingId");
@@ -91,7 +136,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "The file contents do not match the file extension." }, { status: 415 });
   }
 
-  const admin = createClient(url, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
   const { data: listing, error: listingError } = await admin.from("listings")
     .select("id,creator_id,status").eq("id", listingId).maybeSingle();
   if (listingError || !listing || listing.creator_id !== user.id || !["draft", "rejected"].includes(listing.status)) {
