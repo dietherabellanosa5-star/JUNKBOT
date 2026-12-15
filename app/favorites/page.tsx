@@ -12,7 +12,7 @@ export default async function FavoritesPage() {
 
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) {
-    return <main className="library-page"><header className="topbar"><Link className="brand" href="/"><span className="brand-mark">J</span><span>Junk<span className="brand-accent">Bot</span></span></Link><Link className="creator-link" href="/library"><ArrowLeft size={16}/> Browse library</Link></header><section className="section"><div className="section-kicker">YOUR LIBRARY</div><h1 className="library-title">Saved listings</h1><p className="library-subtitle">Sign in to keep a personal list of community content.</p><div className="notice-panel">You need to sign in before you can view saved listings.</div></section></main>;
+    return <main className="library-page"><header className="topbar"><Link className="brand" href="/"><span className="brand-mark">J</span><span>Junk<span className="brand-accent">Bot</span></span></Link><div className="detail-nav"><Link className="creator-link" href="/collections">Collections</Link><Link className="creator-link" href="/history">Download history</Link><Link className="creator-link" href="/library"><ArrowLeft size={16}/> Browse library</Link></div></header><section className="section"><div className="section-kicker">YOUR LIBRARY</div><h1 className="library-title">Saved listings</h1><p className="library-subtitle">Sign in to keep a personal list of community content.</p><div className="notice-panel">You need to sign in before you can view saved listings.</div></section></main>;
   }
 
   const { data, error } = await supabase.from("favorites")
