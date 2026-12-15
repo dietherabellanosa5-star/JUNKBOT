@@ -3,12 +3,15 @@
 Every listing must declare exactly what it supports. A file being downloadable does not mean it can be installed into every game.
 
 ## Compatibility labels
+- **Minecraft Bedrock:** content intended for compatible Bedrock editions. Listings must identify supported game versions, device/renderer limitations, and installation steps. Bedrock packs are not assumed to work on Java Edition.
 - **JunkBot Viewer:** content validated for JunkBot's own supported viewer and scene formats.
 - **Roblox Studio asset:** asset intended for creator use in Roblox Studio, subject to Roblox's own requirements.
 - **External resource:** a link or file intended for a separately named tool or platform.
 - **Reference / documentation:** informational content that is not directly installable.
 
 ## Roblox limitations
+Minecraft Bedrock categories include add-ons, behavior packs, resource packs, texture packs, shaders/visuals, worlds/maps, skins, audio, UI/HUD, animations/particles, and creator tools. `.mcpack`, `.mcaddon`, and `.mcworld` files are treated as archive packages and must pass quarantine scanning and archive preflight. Device and renderer support varies, especially for shaders.
+
 The official Roblox client does not provide a universal third-party resource-pack or shader installation mechanism. JunkBot must not promise that arbitrary uploads can alter the official Roblox mobile or desktop client. Any Roblox-related content must use authorized workflows and accurately explain whether it is for Roblox Studio, a standalone viewer, or an external resource.
 
 ## Upload safety
