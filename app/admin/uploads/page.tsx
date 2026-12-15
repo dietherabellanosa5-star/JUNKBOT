@@ -34,8 +34,8 @@ export default function AdminUploadsPage(){
   setBusy(item.id);setError("");setNotice("");
   const response=await fetch("/api/admin/uploads",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({fileId:item.id})});
   const payload=await response.json().catch(()=>({}));
-  if(!response.ok)setError(payload.error||"Could not remove this upload.");
-  else{setNotice(payload.message||"Upload rejected.");await load();}
+  if(payload.success){setNotice(payload.warning||payload.message||"Upload rejected.");await load();}
+  else if(!response.ok)setError(payload.error||"Could not remove this upload.");
   setBusy("");
  }
  return <main className="library-page"><header className="topbar"><Link className="brand" href="/"><span className="brand-mark">J</span><span>Junk<span className="brand-accent">Bot</span></span></Link><div className="dashboard-panel-actions"><Link className="creator-link" href="/admin/listings">Listing moderation</Link><Link className="creator-link" href="/admin/reports">Reports & appeals</Link><Link className="creator-link" href="/admin/review">Creator applications</Link><Link className="creator-link" href="/"><ArrowLeft size={16}/> Home</Link></div></header><section className="section admin-section"><div className="section-kicker">PLATFORM ADMINISTRATION</div><h1 className="library-title">Upload quarantine</h1><p className="library-subtitle">Inspect submitted file metadata. Quarantined files remain private and are never downloadable.</p><div className="admin-toolbar"><span>Showing {items.length} files (maximum 100)</span><button className="filter-chip" onClick={()=>void load()}><RefreshCw size={14}/> Refresh</button></div>
