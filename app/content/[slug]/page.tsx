@@ -10,7 +10,7 @@ export default async function ContentPage({ params }: { params: Promise<{slug:st
   const { slug } = await params;
   const supabase = await getSupabaseServerClient();
   if (!supabase) {
-    return <main className="library-page"><section className="section"><h1 className="library-title">Catalog unavailable</h1><p className="library-subtitle">The live JunkBot catalog is not configured yet.</p><ReportForm listingId={item.id}/><Link className="button secondary" href="/library">Back to library</Link></section></main>;
+    return <main className="library-page"><section className="section"><h1 className="library-title">Catalog unavailable</h1><p className="library-subtitle">The live JunkBot catalog is not configured yet.</p><Link className="button secondary" href="/library">Back to library</Link></section></main>;
   }
 
   const { data: item, error } = await supabase
@@ -27,6 +27,6 @@ export default async function ContentPage({ params }: { params: Promise<{slug:st
   const compatibility = String(item.compatibility).replaceAll("_", " ");
 
   return <main className="library-page"><header className="topbar"><Link className="brand" href="/"><span className="brand-mark">J</span><span>Junk<span className="brand-accent">Bot</span></span></Link><Link className="creator-link" href="/library"><ArrowLeft size={16}/> Browse library</Link></header>
-    <section className="section detail-section"><div className="section-kicker">{category}</div><div className="detail-art">Community listing</div><h1 className="library-title">{item.title}</h1><p className="detail-byline">Created by {creator}</p><div className="detail-compat"><ShieldCheck size={17}/><strong>Compatibility:</strong> {compatibility}</div><h2>About this content</h2><p className="detail-description">{item.description || item.short_description}</p><div className="notice-panel"><strong>Download availability</strong><p>Downloads are only enabled after file scanning, archive inspection, and publication checks are complete.</p></div><Link className="button secondary" href="/library">Back to library</Link></section>
+    <section className="section detail-section"><div className="section-kicker">{category}</div><div className="detail-art">Community listing</div><h1 className="library-title">{item.title}</h1><p className="detail-byline">Created by {creator}</p><div className="detail-compat"><ShieldCheck size={17}/><strong>Compatibility:</strong> {compatibility}</div><h2>About this content</h2><p className="detail-description">{item.description || item.short_description}</p><div className="notice-panel"><strong>Download availability</strong><p>Downloads are only enabled after file scanning, archive inspection, and publication checks are complete.</p></div><ReportForm listingId={item.id}/><Link className="button secondary" href="/library">Back to library</Link></section>
   </main>;
 }
