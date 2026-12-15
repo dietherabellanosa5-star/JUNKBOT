@@ -34,7 +34,7 @@ Accepted file extensions: ZIP, MCPACK, MCADDON, PNG, JPG/JPEG, WEBP, OGG, MP3, W
 - Deploy the private ClamAV worker described in `scanner/README.md` with `docker-compose.scanner.yml`. Migrations 0008–0009 add atomic claims, retry limits, and per-claim fencing tokens so expired workers cannot overwrite a newer scan. Migration 0023 rejects jobs after the retry budget is exhausted without releasing the file. The worker includes optional orphaned-object cleanup, disabled by default; operators must first review a 48-hour-grace dry run before enabling deletion. The worker must be running and tested before uploads can be released.
 - Extend abuse controls with IP-level throttling, monitoring, and configurable quotas; the current per-account limit is 10 attempts per rolling hour.
 - The admin quarantine queue is available at `/admin/uploads`; it can inspect metadata and reject/remove quarantined objects, but cannot approve or mark files clean.
-- `GET /api/download/[fileId]` issues a 60-second signed link only when the file's scan status is `clean`, its listing is `published`, and its version belongs to that listing.
+- `GET /api/download/[fileId]` issues a 60-second signed link only when the file's scan status is `clean`, its listing is `published`, and its version belongs to that listing. Migration 0024 adds a service-role-only, serialized download-history RPC that limits each account to 30 downloads per rolling 10 minutes.
 - Verify ClamAV connectivity, current signatures, archive preflight, RLS, storage access, upload rollback, authorization, and end-to-end behavior in a separate Supabase test project before production use.
 - Complete privacy, retention, formal copyright takedown, and incident-response procedures.
 
@@ -60,7 +60,7 @@ In Vercel, open the `junkbot` project, then Settings -> Environment Variables. A
 Do not paste secret values into GitHub, source files, issues, or chat. Add the variables in Vercel's dashboard, then redeploy so the deployment receives them. The homepage can render without Supabase configuration, but authenticated creator, moderation, and upload flows require the backend configuration and applied migrations.
 
 Before enabling public uploads:
-1. Apply every migration in `supabase/migrations/` in numeric order to the intended Supabase project, including 0015, 0016, 0017, 0018, 0019, 0020, 0021, 0022, and 0023.
+1. Apply every migration in `supabase/migrations/` in numeric order to the intended Supabase project, including 0015 through 0024.
 2. Create the private `listing-quarantine` storage bucket and verify its access policies using the migrations/setup instructions.
 3. Deploy the ClamAV scanner worker using `scanner/README.md` and `docker-compose.scanner.yml`; configure its server-side Supabase credentials as secrets in the worker host.
 4. Verify scanner claims, clean attestations, archive inspection, RLS, upload rollback, and signed downloads in a separate test project.
