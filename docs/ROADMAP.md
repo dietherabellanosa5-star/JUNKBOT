@@ -43,7 +43,12 @@
 - [x] ClamAV/archive scanner worker implementation and automated archive tests.
 - [ ] Deploy the scanner stack on a trusted server.
 - [ ] Verify real ClamAV connectivity, signatures, and end-to-end scan outcomes.
-- [ ] Complete reports, takedowns, appeals, audit review, and incident procedures.
+- [x] Add authenticated listing reports with reason validation and account-level rate limits.
+- [x] Add copyright-concern submission and administrator review queue (community report, not a formal legal notice).
+- [x] Add creator appeals for rejected/removed listings and audited administrator decisions.
+- [x] Record report, copyright, and appeal decisions in the moderation audit log.
+- [ ] Add formal legal takedown intake and verified claimant workflow with appropriate legal review.
+- [ ] Add IP-level abuse controls, moderation analytics, incident procedures, and end-to-end tests.
 
 ## M4 — User library
 - [ ] Favorites and collections.
