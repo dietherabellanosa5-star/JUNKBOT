@@ -23,9 +23,9 @@ MAX_ENTRIES = 2000
 MAX_TOTAL_UNCOMPRESSED = 250 * 1024 * 1024
 MAX_ENTRY_UNCOMPRESSED = 100 * 1024 * 1024
 MAX_RATIO = 100
-ARCHIVE_EXTENSIONS = {".zip", ".mcpack", ".mcaddon"}
+ARCHIVE_EXTENSIONS = {".zip", ".mcpack", ".mcaddon", ".mcworld"}
 NESTED_ARCHIVE_EXTENSIONS = {
-    ".zip", ".mcpack", ".mcaddon", ".7z", ".rar", ".tar", ".gz",
+    ".zip", ".mcpack", ".mcaddon", ".mcworld", ".7z", ".rar", ".tar", ".gz",
     ".bz2", ".xz", ".jar", ".apk"
 }
 
