@@ -29,6 +29,7 @@ begin
     from public.listing_files f
     where f.scan_status = 'quarantined'
       and f.malware_scan_status in ('pending', 'error')
+      and f.scanner_attempts < 5
       and (f.scanner_claimed_at is null
         or f.scanner_claimed_at < timezone('utc', now()) - interval '15 minutes')
     order by f.created_at asc
