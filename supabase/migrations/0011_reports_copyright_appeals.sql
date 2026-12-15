@@ -92,6 +92,9 @@ begin
     raise exception 'Choose a valid report reason';
   end if;
   if char_length(coalesce(p_details,'')) > 3000 then raise exception 'Report details are too long'; end if;
+  if (select count(*) from public.reports where reporter_id=auth.uid() and created_at > now()-interval '24 hours') >= 10 then
+    raise exception 'Daily report limit reached';
+  end if;
   if not exists (select 1 from public.listings where id=p_listing_id and status='published') then
     raise exception 'Published listing not found';
   end if;
